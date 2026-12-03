@@ -43,3 +43,5 @@ google-services.json
 # Operating systems
 .DS_Store
 Thumbs.db
+.neon
+node_modules/

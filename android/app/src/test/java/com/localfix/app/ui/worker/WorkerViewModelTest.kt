@@ -1,6 +1,8 @@
 package com.localfix.app.ui.worker
 
+import com.localfix.app.data.model.RequestDeliveryState
 import com.localfix.app.data.worker.SampleWorkerRepository
+import com.localfix.app.data.worker.sampleWorkerData
 import com.localfix.app.testing.MainDispatcherRule
 import com.localfix.app.ui.components.RequestLoadUiState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,6 +44,29 @@ class WorkerViewModelTest {
         viewModel.openJob(IN_PROGRESS_JOB_ID)
         advanceUntilIdle()
         assertFalse(viewModel.uiState.value.detail.job?.canStart == true)
+    }
+
+    @Test
+    fun queuedWorkerChangesAreCountedForTheStickySyncMessage() = runTest {
+        val initialData = sampleWorkerData()
+        val queuedJob = initialData.jobs.first().copy(
+            startDeliveryState = RequestDeliveryState.PENDING,
+            completionDeliveryState = RequestDeliveryState.PENDING,
+        )
+        val viewModel = WorkerViewModel(
+            SampleWorkerRepository(
+                initialData.copy(jobs = listOf(queuedJob) + initialData.jobs.drop(1)),
+            ),
+        )
+        advanceUntilIdle()
+
+        viewModel.openJob(ASSIGNED_JOB_ID)
+        advanceUntilIdle()
+
+        val detail = viewModel.uiState.value.detail
+        assertEquals(2, detail.pendingChangeCount)
+        assertEquals(RequestDeliveryState.PENDING, detail.startDeliveryState)
+        assertFalse(detail.job?.canStart == true)
     }
 
     @Test

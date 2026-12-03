@@ -293,8 +293,14 @@ private fun createWorkerUiState(
             isSubmittingCompletion = selection.isSubmittingCompletion,
             completionSubmissionError = selection.completionSubmissionError,
             hasJustSubmittedCompletion = selection.hasJustSubmittedCompletion,
+            startDeliveryState = selectedJob?.startDeliveryState
+                ?: RequestDeliveryState.SYNCED,
             completionDeliveryState = selectedJob?.completionDeliveryState
                 ?: RequestDeliveryState.SYNCED,
+            pendingChangeCount = selectedJob?.let { job ->
+                listOf(job.startDeliveryState, job.completionDeliveryState)
+                    .count { it == RequestDeliveryState.PENDING }
+            } ?: 0,
             history = selection.history.map(WorkerJobEvent::toUiState),
             isHistoryLoading = selection.isHistoryLoading,
             historyError = selection.historyError,

@@ -9,8 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-class SampleWorkerRepository : WorkerRepository {
-    private val mutableData = MutableStateFlow(sampleWorkerData())
+class SampleWorkerRepository(
+    initialData: WorkerData = sampleWorkerData(),
+) : WorkerRepository {
+    private val mutableData = MutableStateFlow(initialData)
     private val historyByTicket = mutableMapOf(
         "90000000-0000-0000-0000-000000000001" to mutableListOf(
             WorkerJobEvent(

@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -37,10 +39,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,6 +63,7 @@ import com.localfix.app.ui.requests.RequestStatusTone
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
 import com.localfix.app.ui.theme.LocalFixTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun WorkerJobDetailScreen(
@@ -98,168 +103,286 @@ fun WorkerJobDetailScreen(
             onPhotoRemoved()
         }
     }
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val completionFormIndex = 4 +
+        (if (job.reworkReason != null) 1 else 0) +
+        (if (uiState.startError != null) 1 else 0)
 
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .testTag("worker-job-detail"),
-    ) {
-        item { WorkerJobHeader(job = job, onBack = onBack) }
-        job.reworkReason?.let { reason ->
-            item { ReworkRequestCard(reason) }
-        }
-        item {
-            WorkerDetailSection(title = "Issue details") {
-                WorkerInformationRow(
-                    icon = Icons.Outlined.Build,
-                    label = "Service",
-                    value = job.categoryLabel,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-                Text(
-                    text = "Description",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-                Text(text = job.description, style = MaterialTheme.typography.bodyLarge)
-                job.issuePhotoUrl?.let { url ->
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            WorkerPrimaryActionBar(
+                uiState = uiState,
+                onStartJob = onStartJob,
+                onContinueJob = {
+                    coroutineScope.launch { listState.animateScrollToItem(completionFormIndex) }
+                },
+                onSubmitCompletion = onSubmitCompletion,
+            )
+        },
+    ) { contentPadding ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .background(MaterialTheme.colorScheme.background)
+                .testTag("worker-job-detail"),
+        ) {
+            item { WorkerJobHeader(job = job, onBack = onBack) }
+            job.reworkReason?.let { reason ->
+                item { ReworkRequestCard(reason) }
+            }
+            item {
+                WorkerDetailSection(title = "Issue details") {
+                    WorkerInformationRow(
+                        icon = Icons.Outlined.Build,
+                        label = "Service",
+                        value = job.categoryLabel,
+                    )
                     Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-                    AuthenticatedPhoto(
-                        url = url,
-                        contentDescription = "Resident issue photo for ${job.title}",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(220.dp),
-                    )
-                }
-            }
-        }
-        item {
-            WorkerDetailSection(title = "Visit plan") {
-                WorkerInformationRow(
-                    icon = Icons.Outlined.Flag,
-                    label = "Manager priority",
-                    value = job.priorityLabel,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-                WorkerInformationRow(
-                    icon = Icons.Outlined.PriorityHigh,
-                    label = "Resident suggested",
-                    value = job.residentUrgencyLabel,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-                WorkerInformationRow(
-                    icon = Icons.Outlined.AccessTime,
-                    label = "Access window",
-                    value = job.accessWindowLabel,
-                )
-            }
-        }
-        uiState.startError?.let { message ->
-            item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(LocalFixSpacing.medium),
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    shape = RoundedCornerShape(LocalFixRadius.medium),
-                ) {
                     Text(
-                        text = message,
-                        modifier = Modifier.padding(LocalFixSpacing.medium),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
-        if (job.canStart) {
-            item {
-                Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
-                    Text(
-                        text = "Start when you arrive",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "Starting the job tells the manager and resident that work is now in progress.",
-                        modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                        text = "Description",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.labelMedium,
                     )
-                    Button(
-                        onClick = onStartJob,
-                        enabled = !uiState.isStarting,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = LocalFixSpacing.medium)
-                            .testTag("worker-start-job"),
-                        shape = RoundedCornerShape(LocalFixRadius.medium),
-                    ) {
-                        if (uiState.isStarting) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            Text("Start work")
-                        }
+                    Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+                    Text(text = job.description, style = MaterialTheme.typography.bodyLarge)
+                    job.issuePhotoUrl?.let { url ->
+                        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+                        AuthenticatedPhoto(
+                            url = url,
+                            contentDescription = "Resident issue photo for ${job.title}",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp),
+                        )
                     }
                 }
             }
-        } else if (uiState.completionDeliveryState == RequestDeliveryState.PENDING) {
-            item { PendingCompletionCard() }
-        } else if (job.canSubmitCompletion) {
             item {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(LocalFixSpacing.medium),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    shape = RoundedCornerShape(LocalFixRadius.large),
-                ) {
-                    Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+                WorkerDetailSection(title = "Visit plan") {
+                    WorkerInformationRow(
+                        icon = Icons.Outlined.Flag,
+                        label = "Manager priority",
+                        value = job.priorityLabel,
+                    )
+                    Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+                    WorkerInformationRow(
+                        icon = Icons.Outlined.PriorityHigh,
+                        label = "Resident suggested",
+                        value = job.residentUrgencyLabel,
+                    )
+                    Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+                    WorkerInformationRow(
+                        icon = Icons.Outlined.AccessTime,
+                        label = "Access window",
+                        value = job.accessWindowLabel,
+                    )
+                }
+            }
+            uiState.startError?.let { message ->
+                item {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(LocalFixSpacing.medium),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        shape = RoundedCornerShape(LocalFixRadius.medium),
+                    ) {
                         Text(
-                            text = if (uiState.hasJustStarted) "Work started" else job.statusLabel,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = "The property team can now see the latest job status.",
-                            modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                            text = message,
+                            modifier = Modifier.padding(LocalFixSpacing.medium),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
             }
-            item {
-                CompletionEvidenceForm(
-                    uiState = uiState,
-                    onCompletionNoteChanged = onCompletionNoteChanged,
-                    onPartsUsedChanged = onPartsUsedChanged,
-                    onChoosePhoto = {
-                        photoPicker.launch(
-                            PickVisualMediaRequest(PickVisualMedia.ImageOnly),
+            if (job.canStart) {
+                item {
+                    Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+                        Text(
+                            text = "Start when you arrive",
+                            style = MaterialTheme.typography.titleMedium,
                         )
-                    },
-                    onRemovePhoto = {
-                        uiState.completionDraft.photoUri?.let {
-                            releasePhotoAccess(context, it)
+                        Text(
+                            text = "Starting the job tells the manager and resident that work is now in progress.",
+                            modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            } else if (uiState.startDeliveryState == RequestDeliveryState.PENDING) {
+                item { PendingStartCard() }
+            } else if (uiState.completionDeliveryState == RequestDeliveryState.PENDING) {
+                item { PendingCompletionCard() }
+            } else if (job.canSubmitCompletion) {
+                item {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(LocalFixSpacing.medium),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        shape = RoundedCornerShape(LocalFixRadius.large),
+                    ) {
+                        Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+                            Text(
+                                text = if (uiState.hasJustStarted) "Work started" else job.statusLabel,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = "The property team can now see the latest job status.",
+                                modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
-                        onPhotoRemoved()
-                    },
-                    onSubmit = onSubmitCompletion,
+                    }
+                }
+                item {
+                    CompletionEvidenceForm(
+                        uiState = uiState,
+                        onCompletionNoteChanged = onCompletionNoteChanged,
+                        onPartsUsedChanged = onPartsUsedChanged,
+                        onChoosePhoto = {
+                            photoPicker.launch(
+                                PickVisualMediaRequest(PickVisualMedia.ImageOnly),
+                            )
+                        },
+                        onRemovePhoto = {
+                            uiState.completionDraft.photoUri?.let {
+                                releasePhotoAccess(context, it)
+                            }
+                            onPhotoRemoved()
+                        },
+                    )
+                }
+            } else {
+                item {
+                    SubmittedCompletionCard(
+                        job = job,
+                        justSubmitted = uiState.hasJustSubmittedCompletion,
+                    )
+                }
+            }
+            item { WorkerHistorySection(uiState) }
+            item { Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge)) }
+        }
+    }
+}
+
+@Composable
+private fun WorkerPrimaryActionBar(
+    uiState: WorkerJobDetailUiState,
+    onStartJob: () -> Unit,
+    onContinueJob: () -> Unit,
+    onSubmitCompletion: () -> Unit,
+) {
+    val job = requireNotNull(uiState.job)
+    val completionReady = uiState.completionDraft.completionNote.trim().length >= 10 &&
+        uiState.completionDraft.photoUri != null
+    Surface(shadowElevation = 8.dp) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(LocalFixSpacing.medium),
+        ) {
+            if (uiState.pendingChangeCount > 0) {
+                Text(
+                    text = "${uiState.pendingChangeCount} " +
+                        "${if (uiState.pendingChangeCount == 1) "change" else "changes"} " +
+                        "waiting to sync",
+                    modifier = Modifier.padding(bottom = LocalFixSpacing.small),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
-        } else {
-            item {
-                SubmittedCompletionCard(job = job, justSubmitted = uiState.hasJustSubmittedCompletion)
+            when {
+                job.canStart -> WorkerActionButton(
+                    label = "Start job",
+                    loading = uiState.isStarting,
+                    testTag = "worker-start-job",
+                    onClick = onStartJob,
+                )
+                job.canSubmitCompletion && completionReady -> WorkerActionButton(
+                    label = "Submit completion",
+                    loading = uiState.isSubmittingCompletion,
+                    testTag = "worker-submit-completion",
+                    onClick = onSubmitCompletion,
+                )
+                job.canSubmitCompletion -> WorkerActionButton(
+                    label = "Continue job",
+                    testTag = "worker-continue-job",
+                    onClick = onContinueJob,
+                )
+                uiState.pendingChangeCount > 0 -> WorkerActionButton(
+                    label = "Waiting to sync",
+                    enabled = false,
+                    testTag = "worker-waiting-to-sync",
+                    onClick = {},
+                )
+                else -> WorkerActionButton(
+                    label = if (job.statusLabel == "Confirmed") "Job complete" else "Submitted for review",
+                    enabled = false,
+                    testTag = "worker-job-submitted",
+                    onClick = {},
+                )
             }
         }
-        item { WorkerHistorySection(uiState) }
-        item { Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge)) }
+    }
+}
+
+@Composable
+private fun WorkerActionButton(
+    label: String,
+    testTag: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag),
+        shape = RoundedCornerShape(LocalFixRadius.medium),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 2.dp,
+            )
+        } else {
+            Text(label)
+        }
+    }
+}
+
+@Composable
+private fun PendingStartCard() {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(LocalFixSpacing.medium),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(LocalFixRadius.large),
+    ) {
+        Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+            Text("Start saved", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = "This job will move to in progress as soon as the change syncs.",
+                modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
@@ -411,10 +534,10 @@ private fun CompletionEvidenceForm(
     onPartsUsedChanged: (String) -> Unit,
     onChoosePhoto: () -> Unit,
     onRemovePhoto: () -> Unit,
-    onSubmit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier.padding(
+        modifier = modifier.padding(
             horizontal = LocalFixSpacing.medium,
             vertical = LocalFixSpacing.small,
         ),
@@ -477,25 +600,6 @@ private fun CompletionEvidenceForm(
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )
-        }
-        Button(
-            onClick = onSubmit,
-            enabled = !uiState.isSubmittingCompletion,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = LocalFixSpacing.medium)
-                .testTag("worker-submit-completion"),
-            shape = RoundedCornerShape(LocalFixRadius.medium),
-        ) {
-            if (uiState.isSubmittingCompletion) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                Text("Send for resident confirmation")
-            }
         }
     }
 }

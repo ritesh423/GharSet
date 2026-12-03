@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,18 +13,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.PersonAdd
-import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -44,12 +53,26 @@ fun ManagerQueueScreen(
     uiState: ManagerQueueUiState,
     onTicketClick: (String) -> Unit,
     onRetry: () -> Unit,
+    onFilterSelected: (ManagerQueueFilter) -> Unit,
     onInviteResident: () -> Unit,
     onInviteWorker: () -> Unit = {},
     onSwitchRole: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onSwitchRole)
+    var accessMenuExpanded by rememberSaveable { mutableStateOf(false) }
+    val emptyCopy = when (uiState.selectedFilter) {
+        ManagerQueueFilter.NEEDS_ASSIGNMENT -> "No requests need assignment" to
+            "New resident requests will appear here."
+        ManagerQueueFilter.URGENT -> "No urgent requests" to
+            "Urgent resident suggestions and priorities will appear here."
+        ManagerQueueFilter.BLOCKED -> "No blocked repairs" to
+            "Repairs that need manager intervention will appear here."
+        ManagerQueueFilter.RESIDENT_REVIEW -> "No repairs awaiting review" to
+            "Completed work waiting for a resident response will appear here."
+        ManagerQueueFilter.ALL -> "The active queue is clear" to
+            "New resident requests will appear here."
+    }
 
     LazyColumn(
         modifier = modifier
@@ -65,59 +88,90 @@ fun ManagerQueueScreen(
             )
         }
         item {
-            QueueMetrics(
-                summary = uiState.summary,
-                modifier = Modifier.padding(LocalFixSpacing.medium),
-            )
-        }
-        item {
-            Button(
-                onClick = onInviteResident,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        start = LocalFixSpacing.medium,
-                        end = LocalFixSpacing.medium,
-                        bottom = LocalFixSpacing.large,
-                    )
-                    .height(52.dp)
-                    .testTag("manager-invite-resident"),
-                shape = RoundedCornerShape(LocalFixRadius.medium),
+                    .padding(LocalFixSpacing.medium),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.PersonAdd, contentDescription = null)
-                Text(
-                    text = "Invite a resident",
-                    modifier = Modifier.padding(start = LocalFixSpacing.small),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "${uiState.summary.activeRequests} active requests",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = "${uiState.summary.needsAssignment} need assignment · " +
+                            "${uiState.summary.blocked} blocked",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Box {
+                    TextButton(
+                        onClick = { accessMenuExpanded = true },
+                        modifier = Modifier.testTag("manager-access-menu"),
+                    ) {
+                        Icon(Icons.Outlined.PersonAdd, contentDescription = null)
+                        Text(
+                            text = "Manage access",
+                            modifier = Modifier.padding(start = LocalFixSpacing.extraSmall),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = accessMenuExpanded,
+                        onDismissRequest = { accessMenuExpanded = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Invite a resident") },
+                            onClick = {
+                                accessMenuExpanded = false
+                                onInviteResident()
+                            },
+                            modifier = Modifier.testTag("manager-invite-resident"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Invite a worker") },
+                            onClick = {
+                                accessMenuExpanded = false
+                                onInviteWorker()
+                            },
+                            modifier = Modifier.testTag("manager-invite-worker"),
+                        )
+                    }
+                }
             }
         }
         item {
-            OutlinedButton(
-                onClick = onInviteWorker,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = LocalFixSpacing.medium,
-                        end = LocalFixSpacing.medium,
-                        bottom = LocalFixSpacing.large,
-                    )
-                    .height(52.dp)
-                    .testTag("manager-invite-worker"),
-                shape = RoundedCornerShape(LocalFixRadius.medium),
+            LazyRow(
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = LocalFixSpacing.medium,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
             ) {
-                Icon(Icons.Outlined.PersonAdd, contentDescription = null)
-                Text(
-                    text = "Invite a worker",
-                    modifier = Modifier.padding(start = LocalFixSpacing.small),
-                )
+                items(
+                    items = ManagerQueueFilter.entries,
+                    key = ManagerQueueFilter::name,
+                ) { filter ->
+                    FilterChip(
+                        selected = uiState.selectedFilter == filter,
+                        onClick = { onFilterSelected(filter) },
+                        modifier = Modifier.testTag(
+                            "manager-filter-${filter.name.lowercase()}",
+                        ),
+                        label = {
+                            Text("${filter.label} ${uiState.filterCounts[filter] ?: 0}")
+                        },
+                    )
+                }
             }
         }
         item {
             Text(
-                text = "Maintenance requests",
+                text = uiState.selectedFilter.label,
                 modifier = Modifier.padding(
                     start = LocalFixSpacing.large,
                     end = LocalFixSpacing.large,
+                    top = LocalFixSpacing.medium,
                     bottom = LocalFixSpacing.small,
                 ),
                 style = MaterialTheme.typography.titleLarge,
@@ -148,8 +202,8 @@ fun ManagerQueueScreen(
                         uiState.loadState is RequestLoadUiState.Failed -> uiState.loadState
                         else -> RequestLoadUiState.Empty
                     },
-                    emptyTitle = "The queue is clear",
-                    emptyMessage = "New resident requests will appear here.",
+                    emptyTitle = emptyCopy.first,
+                    emptyMessage = emptyCopy.second,
                     onRetry = onRetry,
                     modifier = Modifier.padding(horizontal = LocalFixSpacing.medium),
                 )
@@ -181,91 +235,6 @@ fun ManagerQueueScreen(
             }
         }
         item { Spacer(modifier = Modifier.height(LocalFixSpacing.large)) }
-    }
-}
-
-@Composable
-private fun QueueMetrics(
-    summary: ManagerSummaryUiState,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = "${summary.activeRequests} active requests",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.titleMedium,
-        )
-        MetricRow(
-            leftValue = summary.needsAssignment,
-            leftLabel = "Need assignment",
-            rightValue = summary.assigned,
-            rightLabel = "Assigned",
-        )
-        MetricRow(
-            leftValue = summary.inProgress,
-            leftLabel = "In progress",
-            rightValue = summary.blocked,
-            rightLabel = "Blocked",
-        )
-        MetricRow(
-            leftValue = summary.awaitingConfirmation,
-            leftLabel = "Resident review",
-            rightValue = summary.completed,
-            rightLabel = "Completed",
-        )
-    }
-}
-
-@Composable
-private fun MetricRow(
-    leftValue: Int,
-    leftLabel: String,
-    rightValue: Int,
-    rightLabel: String,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = LocalFixSpacing.small),
-        horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
-    ) {
-        QueueMetric(
-            value = leftValue.toString(),
-            label = leftLabel,
-            modifier = Modifier.weight(1f),
-        )
-        QueueMetric(
-            value = rightValue.toString(),
-            label = rightLabel,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun QueueMetric(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(LocalFixRadius.medium),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
-            Text(
-                text = value,
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Text(
-                text = label,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
     }
 }
 
@@ -379,6 +348,7 @@ private fun ManagerQueuePreview() {
             ),
             onTicketClick = {},
             onRetry = {},
+            onFilterSelected = {},
             onInviteResident = {},
             onSwitchRole = {},
         )

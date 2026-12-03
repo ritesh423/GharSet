@@ -28,11 +28,13 @@ class ManagerViewModel(
     private val repository: ManagerRepository,
 ) : ViewModel() {
     private val selection = MutableStateFlow(ManagerSelection())
+    private val queueFilter = MutableStateFlow(ManagerQueueFilter.NEEDS_ASSIGNMENT)
 
     val uiState = combine(
         repository.managerData,
         repository.syncState,
         selection,
+        queueFilter,
         ::createManagerUiState,
     ).stateIn(
         scope = viewModelScope,
@@ -41,6 +43,7 @@ class ManagerViewModel(
             repository.managerData.value,
             repository.syncState.value,
             selection.value,
+            queueFilter.value,
         ),
     )
 
@@ -52,6 +55,10 @@ class ManagerViewModel(
         viewModelScope.launch {
             repository.refresh()
         }
+    }
+
+    fun selectQueueFilter(filter: ManagerQueueFilter) {
+        queueFilter.value = filter
     }
 
     fun openTicket(ticketId: String) {
@@ -266,8 +273,10 @@ private fun createManagerUiState(
     data: ManagerData,
     syncState: ManagerSyncState,
     selection: ManagerSelection,
+    queueFilter: ManagerQueueFilter,
 ): ManagerUiState {
     val selectedTicket = data.tickets.find { it.id == selection.ticketId }
+    val visibleTickets = data.tickets.filter(queueFilter::matches)
     return ManagerUiState(
         queue = ManagerQueueUiState(
             propertyName = data.propertyName,
@@ -280,8 +289,12 @@ private fun createManagerUiState(
                 awaitingConfirmation = data.summary.awaitingConfirmation,
                 completed = data.summary.completed,
             ),
-            tickets = data.tickets.map(ManagerTicket::toQueueItem),
-            loadState = syncState.toLoadUiState(data.tickets.isNotEmpty()),
+            selectedFilter = queueFilter,
+            filterCounts = ManagerQueueFilter.entries.associateWith { filter ->
+                data.tickets.count(filter::matches)
+            },
+            tickets = visibleTickets.map(ManagerTicket::toQueueItem),
+            loadState = syncState.toLoadUiState(visibleTickets.isNotEmpty()),
         ),
         assignment = ManagerAssignmentUiState(
             ticket = selectedTicket?.toAssignmentTicket(),
@@ -322,6 +335,21 @@ private fun createManagerUiState(
         ),
     )
 }
+
+private fun ManagerQueueFilter.matches(ticket: ManagerTicket): Boolean = when (this) {
+    ManagerQueueFilter.NEEDS_ASSIGNMENT -> ticket.status == TicketStatus.OPEN
+    ManagerQueueFilter.URGENT -> ticket.status !in terminalManagerStatuses &&
+        (
+            ticket.priority == ManagerPriority.URGENT ||
+                ticket.urgencySuggestion == UrgencySuggestion.URGENT
+        )
+    ManagerQueueFilter.BLOCKED -> ticket.status == TicketStatus.BLOCKED
+    ManagerQueueFilter.RESIDENT_REVIEW ->
+        ticket.status == TicketStatus.AWAITING_CONFIRMATION
+    ManagerQueueFilter.ALL -> ticket.status !in terminalManagerStatuses
+}
+
+private val terminalManagerStatuses = setOf(TicketStatus.COMPLETED, TicketStatus.CANCELLED)
 
 private fun ManagerSyncState.toLoadUiState(hasTickets: Boolean): RequestLoadUiState = when (this) {
     ManagerSyncState.InitialLoading -> RequestLoadUiState.Loading

@@ -53,6 +53,7 @@ fun ManagerNavigation(
                     navController.navigate(managerTicketRoute(ticketId))
                 },
                 onRetry = managerViewModel::refresh,
+                onFilterSelected = managerViewModel::selectQueueFilter,
                 onInviteResident = {
                     managerViewModel.openResidentInvite()
                     navController.navigate(MANAGER_RESIDENT_INVITE_ROUTE)

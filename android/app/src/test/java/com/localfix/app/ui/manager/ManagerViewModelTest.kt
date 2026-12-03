@@ -30,6 +30,7 @@ class ManagerViewModelTest {
         assertEquals(1, queue.summary.assigned)
         assertEquals(RequestLoadUiState.Content, queue.loadState)
         assertEquals("Apartment A-204", queue.tickets.first().unitLabel)
+        assertEquals(ManagerQueueFilter.NEEDS_ASSIGNMENT, queue.selectedFilter)
     }
 
     @Test
@@ -78,7 +79,23 @@ class ManagerViewModelTest {
         assertTrue(viewModel.uiState.value.assignment.assignmentCompleted)
         assertEquals(0, viewModel.uiState.value.queue.summary.needsAssignment)
         assertEquals(2, viewModel.uiState.value.queue.summary.assigned)
-        assertEquals("Arun Kumar", viewModel.uiState.value.queue.tickets.first().assignedWorker)
+        assertEquals(emptyList<ManagerTicketItem>(), viewModel.uiState.value.queue.tickets)
+        viewModel.selectQueueFilter(ManagerQueueFilter.ALL)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.queue.tickets.any { it.assignedWorker == "Arun Kumar" })
+    }
+
+    @Test
+    fun urgentFilterSurfacesHighPriorityWork() = runTest {
+        val viewModel = ManagerViewModel(SampleManagerRepository())
+        advanceUntilIdle()
+
+        viewModel.selectQueueFilter(ManagerQueueFilter.URGENT)
+        advanceUntilIdle()
+
+        val queue = viewModel.uiState.value.queue
+        assertEquals(ManagerQueueFilter.URGENT, queue.selectedFilter)
+        assertEquals(listOf("Bedroom switch is sparking"), queue.tickets.map { it.title })
     }
 
     @Test

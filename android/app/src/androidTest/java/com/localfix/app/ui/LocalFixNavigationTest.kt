@@ -109,7 +109,7 @@ class LocalFixNavigationTest {
         composeRule.onNodeWithTag("manager-assign-ticket").performClick()
 
         composeRule.onNodeWithText("Property queue").assertIsDisplayed()
-        composeRule.onNodeWithText("Assigned to Arun Kumar").assertIsDisplayed()
+        composeRule.onNodeWithText("No requests need assignment").assertIsDisplayed()
     }
 
     @Test

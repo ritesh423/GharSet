@@ -15,9 +15,19 @@ data class ManagerUiState(
 data class ManagerQueueUiState(
     val propertyName: String,
     val summary: ManagerSummaryUiState,
+    val selectedFilter: ManagerQueueFilter = ManagerQueueFilter.NEEDS_ASSIGNMENT,
+    val filterCounts: Map<ManagerQueueFilter, Int> = emptyMap(),
     val tickets: List<ManagerTicketItem>,
     val loadState: RequestLoadUiState,
 )
+
+enum class ManagerQueueFilter(val label: String) {
+    NEEDS_ASSIGNMENT("Needs assignment"),
+    URGENT("Urgent"),
+    BLOCKED("Blocked"),
+    RESIDENT_REVIEW("Resident review"),
+    ALL("All active"),
+}
 
 data class ManagerSummaryUiState(
     val activeRequests: Int,

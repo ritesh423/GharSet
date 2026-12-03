@@ -5,7 +5,6 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.api.routes.auth import router as auth_router
-from app.api.routes.device_registrations import router as device_registrations_router
 from app.api.routes.manager_tickets import router as manager_tickets_router
 from app.api.routes.tickets import router as tickets_router
 from app.api.routes.worker_tickets import router as worker_tickets_router
@@ -19,30 +18,16 @@ from app.database.config import (
 from app.database.session import create_database_engine, create_session_factory
 from app.demo import DEMO_WORKERS
 from app.gateways.identity import FirebaseIdentityTokenVerifier, IdentityTokenVerifier
-from app.repositories.device_registrations import (
-    DeviceRegistrationRepository,
-    InMemoryDeviceRegistrationRepository,
-)
 from app.repositories.memberships import (
     InMemoryMembershipRepository,
     MembershipRepository,
-)
-from app.repositories.notification_outbox import (
-    InMemoryNotificationOutboxRepository,
-    NotificationOutboxRepository,
 )
 from app.repositories.properties import InMemoryPropertyRepository, PropertyRepository
 from app.repositories.resident_invites import (
     InMemoryResidentInviteRepository,
     ResidentInviteRepository,
 )
-from app.repositories.sqlalchemy_device_registrations import (
-    SqlAlchemyDeviceRegistrationRepository,
-)
 from app.repositories.sqlalchemy_memberships import SqlAlchemyMembershipRepository
-from app.repositories.sqlalchemy_notification_outbox import (
-    SqlAlchemyNotificationOutboxRepository,
-)
 from app.repositories.sqlalchemy_properties import SqlAlchemyPropertyRepository
 from app.repositories.sqlalchemy_resident_invites import (
     SqlAlchemyResidentInviteRepository,
@@ -54,7 +39,7 @@ from app.repositories.staff_invites import (
     InMemoryStaffInviteRepository,
     StaffInviteRepository,
 )
-from app.repositories.tickets import InMemoryTicketRepository, TicketRepository
+from app.repositories.tickets import TicketRepository
 from app.repositories.workers import InMemoryWorkerRepository, WorkerRepository
 from app.storage.evidence import EvidenceStorage, create_configured_evidence_storage
 
@@ -62,8 +47,6 @@ from app.storage.evidence import EvidenceStorage, create_configured_evidence_sto
 def create_app(
     repository: TicketRepository | None = None,
     evidence_storage: EvidenceStorage | None = None,
-    device_registration_repository: DeviceRegistrationRepository | None = None,
-    notification_outbox_repository: NotificationOutboxRepository | None = None,
     membership_repository: MembershipRepository | None = None,
     property_repository: PropertyRepository | None = None,
     resident_invite_repository: ResidentInviteRepository | None = None,
@@ -84,26 +67,6 @@ def create_app(
         application.state.database_engine = engine
         session_factory = create_session_factory(engine)
         repository = SqlAlchemyTicketRepository(session_factory)
-    if device_registration_repository is None:
-        device_registration_repository = (
-            SqlAlchemyDeviceRegistrationRepository(session_factory)
-            if session_factory is not None
-            else InMemoryDeviceRegistrationRepository()
-        )
-    if notification_outbox_repository is None:
-        if session_factory is not None:
-            notification_outbox_repository = SqlAlchemyNotificationOutboxRepository(
-                session_factory
-            )
-        else:
-            in_memory_jobs = (
-                repository.notification_jobs
-                if isinstance(repository, InMemoryTicketRepository)
-                else []
-            )
-            notification_outbox_repository = InMemoryNotificationOutboxRepository(
-                in_memory_jobs
-            )
     if membership_repository is None:
         membership_repository = (
             SqlAlchemyMembershipRepository(session_factory)
@@ -135,8 +98,6 @@ def create_app(
             else InMemoryWorkerRepository(DEMO_WORKERS)
         )
     application.state.ticket_repository = repository
-    application.state.device_registration_repository = device_registration_repository
-    application.state.notification_outbox_repository = notification_outbox_repository
     application.state.membership_repository = membership_repository
     application.state.property_repository = property_repository
     application.state.resident_invite_repository = resident_invite_repository
@@ -155,7 +116,6 @@ def create_app(
     )
     application.include_router(auth_router)
     application.include_router(tickets_router)
-    application.include_router(device_registrations_router)
     application.include_router(manager_tickets_router)
     application.include_router(worker_tickets_router)
 

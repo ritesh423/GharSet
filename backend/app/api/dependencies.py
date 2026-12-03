@@ -4,7 +4,6 @@ from uuid import UUID
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.database.config import get_environment
 from app.demo import (
     DEMO_MANAGER_CONTEXT,
     DEMO_RESIDENT_CONTEXT,
@@ -15,14 +14,12 @@ from app.domain.auth import AuthenticatedIdentity
 from app.domain.ticket_workflow import UserRole
 from app.domain.tickets import ManagerContext, ResidentContext, WorkerContext
 from app.gateways.identity import IdentityTokenVerifier, InvalidIdentityTokenError
-from app.repositories.device_registrations import DeviceRegistrationRepository
 from app.repositories.memberships import MembershipRepository
 from app.repositories.properties import PropertyRepository
 from app.repositories.resident_invites import ResidentInviteRepository
 from app.repositories.staff_invites import StaffInviteRepository
 from app.repositories.tickets import TicketRepository
 from app.repositories.workers import WorkerRepository
-from app.services.device_registrations import DeviceRegistrationService
 from app.services.tickets import TicketService
 from app.storage.evidence import EvidenceStorage
 
@@ -51,23 +48,7 @@ def get_ticket_service(
         workers=DEMO_WORKERS,
         evidence_storage=evidence_storage,
         worker_repository=workers,
-        enable_push_notifications=get_environment() != "personal",
     )
-
-
-def get_device_registration_repository(
-    request: Request,
-) -> DeviceRegistrationRepository:
-    return request.app.state.device_registration_repository
-
-
-def get_device_registration_service(
-    repository: Annotated[
-        DeviceRegistrationRepository,
-        Depends(get_device_registration_repository),
-    ],
-) -> DeviceRegistrationService:
-    return DeviceRegistrationService(repository)
 
 
 def get_identity_token_verifier(request: Request) -> IdentityTokenVerifier:
@@ -242,10 +223,6 @@ ManagerContextDependency = Annotated[
 WorkerContextDependency = Annotated[
     WorkerContext,
     Depends(get_worker_context),
-]
-DeviceRegistrationServiceDependency = Annotated[
-    DeviceRegistrationService,
-    Depends(get_device_registration_service),
 ]
 AuthenticatedIdentityDependency = Annotated[
     AuthenticatedIdentity,

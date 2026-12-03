@@ -1,13 +1,9 @@
-import os
 import unittest
-from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
 from app.api.dependencies import DEMO_RESIDENT_CONTEXT
-from app.domain.notifications import NotificationKind, NotificationStatus
-from app.domain.ticket_workflow import UserRole
 from app.domain.tickets import (
     AccessWindow,
     ResidentContext,
@@ -15,9 +11,6 @@ from app.domain.tickets import (
     UrgencySuggestion,
 )
 from app.main import create_app
-from app.repositories.device_registrations import (
-    InMemoryDeviceRegistrationRepository,
-)
 from app.repositories.tickets import InMemoryTicketRepository
 from app.services.tickets import CreateTicketCommand, TicketService
 from app.storage.evidence import InMemoryEvidenceStorage
@@ -27,12 +20,10 @@ class TicketsApiTest(unittest.TestCase):
     def setUp(self) -> None:
         self.repository = InMemoryTicketRepository()
         self.evidence_storage = InMemoryEvidenceStorage()
-        self.device_registration_repository = InMemoryDeviceRegistrationRepository()
         self.client = TestClient(
             create_app(
                 self.repository,
                 evidence_storage=self.evidence_storage,
-                device_registration_repository=self.device_registration_repository,
             )
         )
 
@@ -48,50 +39,10 @@ class TicketsApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ready"})
 
-    def test_resident_device_is_registered_to_the_server_context(self) -> None:
-        installation_id = uuid4()
+    def test_unused_device_registration_endpoint_is_gone(self) -> None:
+        response = self.client.post("/devices/resident", json={})
 
-        response = self.client.post(
-            "/devices/resident",
-            json={
-                "installation_id": str(installation_id),
-                "firebase_installation_id": "resident-firebase-installation-id",
-                "platform": "android",
-            },
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["role"], "resident")
-        stored = self.device_registration_repository.get(installation_id)
-        self.assertEqual(stored.user_id, DEMO_RESIDENT_CONTEXT.user_id)
-        self.assertEqual(stored.property_id, DEMO_RESIDENT_CONTEXT.property_id)
-
-    def test_new_firebase_id_and_role_replace_the_same_app_installation(self) -> None:
-        installation_id = uuid4()
-        first = self.client.post(
-            "/devices/resident",
-            json={
-                "installation_id": str(installation_id),
-                "firebase_installation_id": "resident-firebase-installation-id",
-            },
-        )
-
-        second = self.client.post(
-            "/devices/manager",
-            json={
-                "installation_id": str(installation_id),
-                "firebase_installation_id": "manager-firebase-installation-id",
-            },
-        )
-
-        self.assertEqual(first.status_code, 200)
-        self.assertEqual(second.status_code, 200)
-        stored = self.device_registration_repository.get(installation_id)
-        self.assertEqual(stored.role.value, "manager")
-        self.assertEqual(
-            stored.firebase_installation_id,
-            "manager-firebase-installation-id",
-        )
+        self.assertEqual(response.status_code, 404)
 
     def test_resident_can_create_and_read_a_ticket(self) -> None:
         response = self.client.post("/tickets", json=self.ticket_payload())
@@ -118,14 +69,6 @@ class TicketsApiTest(unittest.TestCase):
         self.assertEqual(retry_response.status_code, 200)
         self.assertEqual(retry_response.json()["id"], first_response.json()["id"])
         self.assertEqual(len(list_response.json()), 1)
-        self.assertEqual(len(self.repository.notification_jobs), 1)
-
-    def test_personal_hosting_does_not_queue_unused_push_notifications(self) -> None:
-        with patch.dict(os.environ, {"LOCALFIX_ENV": "personal"}):
-            response = self.client.post("/tickets", json=self.ticket_payload())
-
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(self.repository.notification_jobs, [])
 
     def test_issue_photo_is_uploaded_once_and_visible_to_the_manager(self) -> None:
         ticket = self.client.post("/tickets", json=self.ticket_payload()).json()
@@ -161,49 +104,6 @@ class TicketsApiTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(self.client.get(f"/tickets/{ticket['id']}").json()["has_issue_photo"])
-
-    def test_workflow_notifications_target_the_person_who_needs_to_act(self) -> None:
-        completed = self.create_completed_ticket()
-        review = self.client.post(
-            f"/tickets/{completed['id']}/review",
-            json={
-                "expected_version": completed["version"],
-                "decision": "confirm",
-                "rating": 5,
-            },
-        )
-
-        self.assertEqual(review.status_code, 200)
-        jobs = self.repository.notification_jobs
-        self.assertEqual(
-            [job.kind for job in jobs],
-            [
-                NotificationKind.NEW_REQUEST,
-                NotificationKind.JOB_ASSIGNED,
-                NotificationKind.WORK_STARTED,
-                NotificationKind.READY_FOR_REVIEW,
-                NotificationKind.REPAIR_CONFIRMED,
-            ],
-        )
-        self.assertEqual(
-            [job.recipient_role for job in jobs],
-            [
-                UserRole.MANAGER,
-                UserRole.WORKER,
-                UserRole.RESIDENT,
-                UserRole.RESIDENT,
-                UserRole.WORKER,
-            ],
-        )
-        self.assertIsNone(jobs[0].recipient_user_id)
-        self.assertEqual(
-            jobs[1].recipient_user_id,
-            UUID("40000000-0000-0000-0000-000000000001"),
-        )
-        self.assertEqual(jobs[2].recipient_user_id, DEMO_RESIDENT_CONTEXT.user_id)
-        self.assertTrue(all(job.status is NotificationStatus.PENDING for job in jobs))
-        self.assertEqual(jobs[-1].data["ticket_id"], completed["id"])
-        self.assertEqual(len({job.deduplication_key for job in jobs}), len(jobs))
 
     def test_invalid_ticket_is_rejected_with_the_api_error_contract(self) -> None:
         payload = self.ticket_payload()
@@ -628,9 +528,6 @@ class TicketsApiTest(unittest.TestCase):
             reviewed["resident_feedback"],
             "The pipe is still dripping near the lower joint.",
         )
-        notification = self.repository.notification_jobs[-1]
-        self.assertEqual(notification.kind, NotificationKind.REWORK_REQUESTED)
-        self.assertEqual(notification.recipient_role, UserRole.WORKER)
 
     def test_ticket_history_records_the_full_rework_journey_for_each_role(
         self,

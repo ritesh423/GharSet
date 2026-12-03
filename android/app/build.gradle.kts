@@ -21,6 +21,11 @@ require(hostedApiBaseUrl.isEmpty() || (
 )) {
     "localfixApiBaseUrl must be an HTTPS URL."
 }
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+    require(hostedApiBaseUrl.isNotEmpty()) {
+        "A shareable release APK needs -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com."
+    }
+}
 
 android {
     namespace = "com.localfix.app"

@@ -3,7 +3,6 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from app.domain.notifications import NotificationJob
 from app.domain.ticket_workflow import (
     TicketAction,
     TicketStatus,
@@ -25,7 +24,6 @@ from app.domain.tickets import (
 )
 from app.repositories.tickets import TicketRepository
 from app.repositories.workers import WorkerRepository
-from app.services.notifications import TicketNotificationPlanner
 from app.storage.evidence import EvidenceStorage, StoredEvidence
 
 
@@ -122,21 +120,11 @@ class TicketService:
         workers: Iterable[Worker] = (),
         evidence_storage: EvidenceStorage | None = None,
         worker_repository: WorkerRepository | None = None,
-        enable_push_notifications: bool = True,
     ) -> None:
         self._repository = repository
         self._workers = {worker.id: worker for worker in workers}
         self._evidence_storage = evidence_storage
         self._worker_repository = worker_repository
-        self._notification_planner = TicketNotificationPlanner()
-        self._enable_push_notifications = enable_push_notifications
-
-    def _notification_jobs(
-        self, ticket: Ticket, event: TicketEvent
-    ) -> tuple[NotificationJob, ...]:
-        if not self._enable_push_notifications:
-            return ()
-        return self._notification_planner.plan(ticket, event)
 
     def create_ticket(
         self,
@@ -182,7 +170,6 @@ class TicketService:
         ticket, was_created = self._repository.create(
             candidate,
             event,
-            self._notification_jobs(candidate, event),
         )
         return CreateTicketResult(ticket=ticket, was_created=was_created)
 
@@ -316,10 +303,6 @@ class TicketService:
             started_ticket,
             expected_version=command.expected_version,
             event=event,
-            notification_jobs=self._notification_jobs(
-                started_ticket,
-                event,
-            ),
         )
         if not was_updated:
             raise TicketVersionConflictError
@@ -382,10 +365,6 @@ class TicketService:
                 completed_ticket,
                 expected_version=command.expected_version,
                 event=event,
-                notification_jobs=self._notification_jobs(
-                    completed_ticket,
-                    event,
-                ),
             )
         except Exception:
             self._evidence_storage.delete(photo_key)
@@ -529,10 +508,6 @@ class TicketService:
             reviewed_ticket,
             expected_version=command.expected_version,
             event=event,
-            notification_jobs=self._notification_jobs(
-                reviewed_ticket,
-                event,
-            ),
         )
         if not was_updated:
             raise TicketVersionConflictError
@@ -632,10 +607,6 @@ class TicketService:
             assigned_ticket,
             expected_version=command.expected_version,
             event=event,
-            notification_jobs=self._notification_jobs(
-                assigned_ticket,
-                event,
-            ),
         )
         if not was_updated:
             raise TicketVersionConflictError

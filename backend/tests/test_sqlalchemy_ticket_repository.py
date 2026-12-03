@@ -1,6 +1,5 @@
 import tempfile
 import unittest
-from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -15,9 +14,6 @@ from app.api.dependencies import (
     DEMO_WORKERS,
 )
 from app.database.session import create_database_engine, create_session_factory
-from app.domain.device_registrations import DevicePlatform
-from app.domain.notifications import NotificationKind
-from app.domain.ticket_workflow import UserRole
 from app.domain.tickets import (
     AccessWindow,
     ResidentContext,
@@ -26,14 +22,7 @@ from app.domain.tickets import (
     TicketPriority,
     UrgencySuggestion,
 )
-from app.repositories.sqlalchemy_device_registrations import (
-    SqlAlchemyDeviceRegistrationRepository,
-)
-from app.repositories.sqlalchemy_notification_outbox import (
-    SqlAlchemyNotificationOutboxRepository,
-)
 from app.repositories.sqlalchemy_tickets import SqlAlchemyTicketRepository
-from app.services.device_registrations import DeviceRegistrationService
 from app.services.tickets import (
     AssignTicketCommand,
     CompletionPhoto,
@@ -85,6 +74,19 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
         self.assertFalse(retry.was_created)
         self.assertEqual(retry.ticket.id, created.id)
 
+    def test_creating_a_ticket_does_not_queue_push_work(self) -> None:
+        engine = create_database_engine(self.database_url)
+        service = TicketService(
+            SqlAlchemyTicketRepository(create_session_factory(engine)),
+        )
+        service.create_ticket(self.ticket_command(), DEMO_RESIDENT_CONTEXT)
+
+        with engine.connect() as connection:
+            queued = connection.scalar(text("SELECT COUNT(*) FROM notification_outbox"))
+        engine.dispose()
+
+        self.assertEqual(queued, 0)
+
     def test_issue_photo_reference_survives_repository_recreation(self) -> None:
         engine = create_database_engine(self.database_url)
         evidence = InMemoryEvidenceStorage()
@@ -115,48 +117,6 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
             )
         finally:
             restored_engine.dispose()
-
-    def test_device_registration_survives_engine_recreation(self) -> None:
-        installation_id = uuid4()
-        first_engine = create_database_engine(self.database_url)
-        first_service = DeviceRegistrationService(
-            SqlAlchemyDeviceRegistrationRepository(
-                create_session_factory(first_engine)
-            )
-        )
-        first_service.register(
-            installation_id=installation_id,
-            firebase_installation_id="durable-firebase-installation-id",
-            platform=DevicePlatform.ANDROID,
-            role=UserRole.RESIDENT,
-            user_id=DEMO_RESIDENT_CONTEXT.user_id,
-            property_id=DEMO_RESIDENT_CONTEXT.property_id,
-        )
-        first_engine.dispose()
-
-        second_engine = create_database_engine(self.database_url)
-        restored = SqlAlchemyDeviceRegistrationRepository(
-            create_session_factory(second_engine)
-        ).get(installation_id)
-        matching = SqlAlchemyDeviceRegistrationRepository(
-            create_session_factory(second_engine)
-        ).list_for_recipient(
-            property_id=DEMO_RESIDENT_CONTEXT.property_id,
-            role=UserRole.RESIDENT,
-            user_id=DEMO_RESIDENT_CONTEXT.user_id,
-        )
-        second_engine.dispose()
-
-        self.assertIsNotNone(restored)
-        self.assertEqual(
-            restored.firebase_installation_id,
-            "durable-firebase-installation-id",
-        )
-        self.assertEqual(restored.role, UserRole.RESIDENT)
-        self.assertEqual(
-            [registration.installation_id for registration in matching],
-            [installation_id],
-        )
 
     def test_sql_repository_hides_another_residents_ticket(self) -> None:
         engine = create_database_engine(self.database_url)
@@ -210,42 +170,6 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
         self.assertEqual(restored.priority, TicketPriority.URGENT)
         self.assertEqual(restored.assigned_worker, "Arun Kumar")
         self.assertEqual(restored.status.value, "assigned")
-
-    def test_notification_outbox_survives_engine_recreation(self) -> None:
-        first_engine = create_database_engine(self.database_url)
-        first_session_factory = create_session_factory(first_engine)
-        first_service = TicketService(
-            SqlAlchemyTicketRepository(first_session_factory),
-            workers=DEMO_WORKERS,
-        )
-        created = first_service.create_ticket(
-            self.ticket_command(),
-            DEMO_RESIDENT_CONTEXT,
-        ).ticket
-        first_service.assign_ticket(
-            created.id,
-            AssignTicketCommand(
-                expected_version=created.version,
-                priority=TicketPriority.SOON,
-                worker_id=DEMO_WORKER_CONTEXT.worker_id,
-            ),
-            DEMO_MANAGER_CONTEXT,
-        )
-        first_engine.dispose()
-
-        second_engine = create_database_engine(self.database_url)
-        jobs = SqlAlchemyNotificationOutboxRepository(
-            create_session_factory(second_engine)
-        ).list_ready(datetime.now(UTC))
-        second_engine.dispose()
-
-        self.assertEqual(
-            [job.kind for job in jobs],
-            [NotificationKind.NEW_REQUEST, NotificationKind.JOB_ASSIGNED],
-        )
-        self.assertIsNone(jobs[0].recipient_user_id)
-        self.assertEqual(jobs[1].recipient_user_id, DEMO_WORKER_CONTEXT.worker_id)
-        self.assertEqual(jobs[0].ticket_id, created.id)
 
     def test_worker_start_survives_engine_recreation(self) -> None:
         first_engine = create_database_engine(self.database_url)
@@ -420,18 +344,6 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
             index["name"]
             for index in inspect(migrated_engine).get_indexes("ticket_events")
         }
-        device_index_names = {
-            index["name"]
-            for index in inspect(migrated_engine).get_indexes(
-                "device_registrations"
-            )
-        }
-        outbox_index_names = {
-            index["name"]
-            for index in inspect(migrated_engine).get_indexes(
-                "notification_outbox"
-            )
-        }
         with migrated_engine.connect() as connection:
             restored_title = connection.scalar(
                 text("SELECT title FROM tickets WHERE id = :id"),
@@ -459,9 +371,6 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
         self.assertIn("resident_reviewed_at", column_names)
         self.assertIn("ix_tickets_worker_status_updated", index_names)
         self.assertIn("ix_ticket_events_ticket_created", event_index_names)
-        self.assertIn("ix_device_registrations_recipient", device_index_names)
-        self.assertIn("ix_notification_outbox_delivery", outbox_index_names)
-        self.assertIn("ix_notification_outbox_recipient", outbox_index_names)
         self.assertEqual(restored_title, "Existing ticket")
         self.assertEqual(
             tuple(baseline_event),

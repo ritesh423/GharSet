@@ -4,9 +4,9 @@ LocalFix is an Android app for reporting and tracking maintenance problems in ap
 
 I started this project because of a problem I have seen in my own apartment. Most maintenance complaints are shared through phone calls, chat messages, or in-person conversations. It becomes difficult to know who is handling an issue, whether any progress has been made, or if the complaint was forgotten completely.
 
-My first goal is to use LocalFix in my apartment and improve it from feedback by actual residents and maintenance workers. For now, I am keeping it as a personal Android project rather than publishing it in an app store.
+My first goal is to use LocalFix in my apartment and improve it from feedback by actual residents and maintenance workers. I plan to share an APK directly, not publish it in an app store.
 
-> **Current status:** The Android resident → manager → worker flow works against the FastAPI backend. This repository also contains a free-tier deployment setup; the hosted service has not been created yet.
+> **Current status:** The resident → manager → worker flow works in the Android app and FastAPI backend. The repository is prepared for free-tier hosting, but the shared server still needs to be set up.
 
 ## Resident experience
 
@@ -32,7 +32,7 @@ My first goal is to use LocalFix in my apartment and improve it from feedback by
 - Managers see the property's requests, invite residents and workers, set priorities, and assign work.
 - Workers see their assigned jobs, start a repair, and submit a completion note, parts used, and a photo. Residents can then confirm the repair or ask for more work, with a rating and feedback.
 - The backend checks who can access each property and keeps ticket history in PostgreSQL. Repeated requests and retries do not create duplicate tickets.
-- Android can show a local notification when refreshing the app reveals a new assignment or changed request. It does not send instant background notifications.
+- People check the app for changes; there are no push notifications in this small pilot.
 
 Issue and worker completion photos are stored privately by the backend and are shown only to the people allowed to view the ticket.
 
@@ -60,11 +60,11 @@ I built it one complete flow at a time, from the Android screen through the API 
 | Android | Kotlin, Jetpack Compose, Material 3, Navigation Compose, Coroutines, StateFlow |
 | Local data | Room, schema migrations, Android Photo Picker, Coil |
 | Backend | Python, FastAPI, Pydantic, Uvicorn |
-| Persistence | SQLAlchemy, Alembic, SQLite locally, Neon PostgreSQL for the personal hosted setup |
-| Cloud | Render free web service, Docker, Firebase Authentication |
+| Persistence | SQLAlchemy, Alembic, SQLite for local development, Neon PostgreSQL for the shared server and photos |
+| Shared setup | Render free web service, Docker, Firebase Authentication |
 | Testing | JUnit, Compose UI tests, Room migration tests, FastAPI TestClient, Ruff, Android Lint |
 
-## Run locally
+## Run the developer demo locally
 
 ### Backend
 
@@ -86,16 +86,18 @@ The API runs at `http://127.0.0.1:8000`; interactive API documentation is availa
 2. Start an Android emulator running API 26 or newer.
 3. Run the `app` configuration.
 
-The debug build is already configured to reach the backend from the Android emulator at `http://10.0.2.2:8000`.
+The debug build reaches the local backend from the emulator at `http://10.0.2.2:8000`. This is a developer demo, not the shared APK setup. If you build with your own Firebase project, put its `google-services.json` in `android/app/`; Git ignores this file.
 
-## Run it online for personal use
+## Share the APK with your apartment
 
-1. Create a **free Neon PostgreSQL** project and copy its direct connection string. Keep it private.
-2. In Firebase Authentication, create or sign in to the first manager account and copy that user's **UID** from the Firebase console.
-3. Connect this repository to Render and create a Blueprint from `render.yaml`. Its free web service will ask for `DATABASE_URL`, the Firebase service-account JSON, the manager UID, your property name, and comma-separated apartment labels. Enter these in Render's environment settings, never in Git.
-4. After Render reports healthy, build Android with its real HTTPS URL: `./gradlew :app:assembleDebug -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com`. Install that APK on your Android device. Without this option, the debug build still points to the local emulator backend.
-5. Sign in as manager, create resident and worker invites, then use those codes to join the other accounts.
+One shared backend is needed: the APK does **not** run Python or the database on the phone. After the owner sets it up, everyone else only installs the APK, signs in, and joins with an invite code.
 
-The free Render web service sleeps when idle, so the first request can take about a minute. Neon has a free usage allowance, but photos share its database storage. Back up data you care about. This setup is for a personal project, not a production service with uptime guarantees.
+1. Create a **free Neon PostgreSQL** project and keep its direct connection string private.
+2. In Firebase Authentication, enable Email/Password, create the first manager account, and copy that user's **UID**. Keep your service-account JSON outside Git.
+3. Connect the repo to Render and create a Blueprint from `render.yaml`. Add `DATABASE_URL`, `LOCALFIX_FIREBASE_CREDENTIALS_JSON`, `LOCALFIX_BOOTSTRAP_MANAGER_UID`, your property name, and comma-separated apartment labels as Render environment values. If you fork the project, also change `LOCALFIX_FIREBASE_PROJECT_ID` in `render.yaml` to your Firebase project ID.
+4. When `/health/ready` works on Render, put your Firebase `google-services.json` in `android/app/` and build from `android/` with `./gradlew :app:assembleDebug -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com`. Share the resulting `android/app/build/outputs/apk/debug/app-debug.apk` directly. Without the URL option, the debug APK targets the local emulator backend.
+5. Sign in as manager, create resident and worker invites, and share those codes with the right people. They do not need Python, Neon, or Render accounts.
+
+The APK needs internet to talk to the shared server. Render's free service sleeps when idle, so its first request may take about a minute. Photos use the database's free storage allowance. Back up data you care about; this is a personal pilot, not a service with uptime guarantees.
 
 LocalFix is for the maintenance team already working in an apartment, not a marketplace for outside service providers. The manager web dashboard and app-store release are outside this personal-project scope.

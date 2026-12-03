@@ -11,7 +11,7 @@ data class ResidentRequestsUiState(
     companion object {
         val sample = ResidentRequestsUiState(
             unitLabel = "Apartment A-204",
-            selectedFilter = RequestFilter.ALL,
+            selectedFilter = RequestFilter.NEEDS_YOU,
             requests = listOf(
                 ResidentRequestItem(
                     id = "LF-1042",
@@ -64,7 +64,7 @@ enum class RequestStatusTone {
 }
 
 enum class RequestFilter(val label: String) {
-    ALL("All"),
-    ACTIVE("Active"),
-    COMPLETED("Completed"),
+    NEEDS_YOU("Needs you"),
+    IN_PROGRESS("In progress"),
+    HISTORY("History"),
 }

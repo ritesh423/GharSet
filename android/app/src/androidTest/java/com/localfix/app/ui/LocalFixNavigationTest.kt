@@ -63,7 +63,7 @@ class LocalFixNavigationTest {
 
         composeRule.onNodeWithTag("resident-nav-resident/requests").performClick()
         composeRule.onNodeWithText("My requests").assertIsDisplayed()
-        composeRule.onNodeWithTag("request-filter-completed").performClick()
+        composeRule.onNodeWithTag("request-filter-history").performClick()
         composeRule.onNodeWithText("Washing machine vibration").assertIsDisplayed()
 
         composeRule.onNodeWithTag("resident-nav-resident/profile").performClick()

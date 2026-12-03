@@ -40,7 +40,7 @@ class ResidentViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Lakeview Residency", viewModel.uiState.value.home.propertyName)
-        assertEquals(3, viewModel.uiState.value.requests.requests.size)
+        assertEquals(listOf("LF-1018"), viewModel.uiState.value.requests.requests.map { it.id })
         assertEquals("Ritesh", viewModel.uiState.value.profile.name)
         assertEquals(
             "Morning · 8 AM–12 PM",
@@ -76,13 +76,13 @@ class ResidentViewModelTest {
     }
 
     @Test
-    fun completedFilterKeepsOnlyCompletedRequests() = runTest {
+    fun historyFilterKeepsOnlyClosedRequests() = runTest {
         val viewModel = createViewModel()
 
-        viewModel.selectRequestFilter(RequestFilter.COMPLETED)
+        viewModel.selectRequestFilter(RequestFilter.HISTORY)
         advanceUntilIdle()
 
-        assertEquals(RequestFilter.COMPLETED, viewModel.uiState.value.requests.selectedFilter)
+        assertEquals(RequestFilter.HISTORY, viewModel.uiState.value.requests.selectedFilter)
         assertEquals(
             listOf("LF-0994"),
             viewModel.uiState.value.requests.requests.map { request -> request.id },
@@ -90,14 +90,27 @@ class ResidentViewModelTest {
     }
 
     @Test
-    fun activeFilterExcludesClosedRequests() = runTest {
+    fun inProgressFilterExcludesRequestsThatNeedResidentAction() = runTest {
         val viewModel = createViewModel()
 
-        viewModel.selectRequestFilter(RequestFilter.ACTIVE)
+        viewModel.selectRequestFilter(RequestFilter.IN_PROGRESS)
         advanceUntilIdle()
 
         assertEquals(
-            listOf("LF-1042", "LF-1018"),
+            listOf("LF-1042"),
+            viewModel.uiState.value.requests.requests.map { request -> request.id },
+        )
+    }
+
+    @Test
+    fun needsYouFilterSurfacesResidentReview() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.selectRequestFilter(RequestFilter.NEEDS_YOU)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("LF-1018"),
             viewModel.uiState.value.requests.requests.map { request -> request.id },
         )
     }
@@ -294,7 +307,7 @@ class ResidentViewModelTest {
             RequestLoadUiState.Stale("Server unavailable"),
             staleViewModel.uiState.value.requests.requestLoadState,
         )
-        assertEquals(3, staleViewModel.uiState.value.requests.requests.size)
+        assertEquals(1, staleViewModel.uiState.value.requests.requests.size)
     }
 
     @Test
@@ -318,6 +331,7 @@ class ResidentViewModelTest {
         )
 
         val viewModel = ResidentViewModel(repository, InMemoryRequestDraftRepository())
+        viewModel.selectRequestFilter(RequestFilter.IN_PROGRESS)
         advanceUntilIdle()
 
         val request = viewModel.uiState.value.requests.requests.single()

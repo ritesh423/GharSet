@@ -51,7 +51,7 @@ class ResidentViewModel(
     private val repository: ResidentRepository,
     private val requestDraftRepository: RequestDraftRepository,
 ) : ViewModel() {
-    private val selectedFilter = MutableStateFlow(RequestFilter.ALL)
+    private val selectedFilter = MutableStateFlow(RequestFilter.NEEDS_YOU)
     private val mutableCreateRequestState = MutableStateFlow(CreateRequestUiState())
     private val reviewState = MutableStateFlow(ResidentReviewState())
     private val deliveryActionState = MutableStateFlow(DeliveryActionState())
@@ -420,7 +420,7 @@ class ResidentViewModel(
                 requestDraftRepository.clearDraft()
                 requestId
             }.onSuccess { requestId ->
-                selectedFilter.value = RequestFilter.ALL
+                selectedFilter.value = RequestFilter.IN_PROGRESS
                 mutableCreateRequestState.update { state ->
                     state.copy(
                         isSubmitting = false,
@@ -529,9 +529,10 @@ private fun createResidentUiState(
 ): ResidentUiState {
     val visibleRequests = data.requests.filter { request ->
         when (selectedFilter) {
-            RequestFilter.ALL -> true
-            RequestFilter.ACTIVE -> request.status !in terminalStatuses
-            RequestFilter.COMPLETED -> request.status == TicketStatus.COMPLETED
+            RequestFilter.NEEDS_YOU -> request.needsResidentAction
+            RequestFilter.IN_PROGRESS ->
+                request.status !in terminalStatuses && !request.needsResidentAction
+            RequestFilter.HISTORY -> request.status in terminalStatuses
         }
     }
     val activeRequest = data.requests.firstOrNull { request ->
@@ -611,6 +612,13 @@ private fun createResidentUiState(
         },
     )
 }
+
+private val MaintenanceRequest.needsResidentAction: Boolean
+    get() = deliveryState == RequestDeliveryState.FAILED ||
+        (
+            status == TicketStatus.AWAITING_CONFIRMATION &&
+                reviewDeliveryState != RequestDeliveryState.PENDING
+        )
 
 private fun RequestSyncState.toLoadUiState(
     hasVisibleRequests: Boolean,

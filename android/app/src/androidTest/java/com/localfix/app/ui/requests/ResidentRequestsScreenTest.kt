@@ -33,7 +33,7 @@ class ResidentRequestsScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("No requests yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Nothing needs your attention").assertIsDisplayed()
         composeRule.onAllNodesWithText("Loading your requests…").assertCountEquals(0)
     }
 

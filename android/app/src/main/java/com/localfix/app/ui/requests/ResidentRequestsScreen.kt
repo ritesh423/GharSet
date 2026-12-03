@@ -48,12 +48,12 @@ fun ResidentRequestsScreen(
 ) {
     val requestLoadState = uiState.requestLoadState
     val emptyCopy = when (uiState.selectedFilter) {
-        RequestFilter.ALL -> "No requests yet" to
+        RequestFilter.NEEDS_YOU -> "Nothing needs your attention" to
+            "Requests that need a review or retry will appear here."
+        RequestFilter.IN_PROGRESS -> "No repairs in progress" to
             "Report an issue and you can follow its progress here."
-        RequestFilter.ACTIVE -> "No active requests" to
-            "You don't have any repairs in progress."
-        RequestFilter.COMPLETED -> "No completed requests" to
-            "Finished repairs will appear here."
+        RequestFilter.HISTORY -> "No request history" to
+            "Completed and cancelled requests will appear here."
     }
 
     LazyColumn(

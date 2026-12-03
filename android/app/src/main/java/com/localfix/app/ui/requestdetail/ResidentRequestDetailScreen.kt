@@ -635,7 +635,7 @@ private fun DetailHeader(
             .padding(
                 start = LocalFixSpacing.small,
                 end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.extraLarge,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         IconButton(onClick = onBack) {
@@ -662,19 +662,12 @@ private fun DetailHeader(
                 tone = uiState.statusTone,
             )
         }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
             text = uiState.title,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),
             color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = uiState.updatedLabel,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.76f),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.headlineSmall,
         )
     }
 }

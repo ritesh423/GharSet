@@ -36,8 +36,8 @@ fun LocalFixScreenHeader(
             .padding(
                 start = LocalFixSpacing.large,
                 end = LocalFixSpacing.large,
-                top = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.extraLarge,
+                top = LocalFixSpacing.medium,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         Text(
@@ -45,17 +45,17 @@ fun LocalFixScreenHeader(
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
             style = MaterialTheme.typography.labelLarge,
         )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
         Text(
             text = title,
             color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineMedium,
         )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
         Text(
             text = subtitle,
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.76f),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

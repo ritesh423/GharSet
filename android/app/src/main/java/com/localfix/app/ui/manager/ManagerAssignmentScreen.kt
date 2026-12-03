@@ -243,7 +243,7 @@ private fun AssignmentHeader(
             .padding(
                 start = LocalFixSpacing.small,
                 end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.extraLarge,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         IconButton(onClick = onBack) {
@@ -259,14 +259,14 @@ private fun AssignmentHeader(
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
             style = MaterialTheme.typography.labelLarge,
         )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
             text = ticket.title,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),
             color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineSmall,
         )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
         Text(
             text = ticket.statusLabel,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),

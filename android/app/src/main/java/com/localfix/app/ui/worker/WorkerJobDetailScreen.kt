@@ -644,7 +644,7 @@ private fun WorkerJobHeader(
             .padding(
                 start = LocalFixSpacing.small,
                 end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.extraLarge,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         IconButton(onClick = onBack) {
@@ -668,12 +668,12 @@ private fun WorkerJobHeader(
             )
             RequestStatusBadge(label = job.statusLabel, tone = job.statusTone)
         }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
             text = job.title,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),
             color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineSmall,
         )
     }
 }

@@ -1,19 +1,15 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 from uuid import UUID, uuid4
 
-import boto3
-from botocore.config import Config
-from botocore.exceptions import ClientError
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.database.config import (
     get_evidence_directory,
     get_evidence_storage_backend,
-    get_s3_evidence_settings,
 )
 from app.database.models import EvidenceObjectRecord
 
@@ -107,74 +103,6 @@ class DatabaseEvidenceStorage:
             )
 
 
-class S3EvidenceStorage:
-    def __init__(
-        self,
-        bucket: str,
-        region: str,
-        endpoint_url: str | None = None,
-        key_prefix: str = "completion-evidence",
-        client: Any | None = None,
-    ) -> None:
-        clean_bucket = bucket.strip()
-        if not clean_bucket:
-            raise ValueError("An S3 evidence bucket is required.")
-        self._bucket = clean_bucket
-        self._key_prefix = key_prefix.strip().strip("/")
-        self._client = client or boto3.client(
-            "s3",
-            region_name=region,
-            endpoint_url=endpoint_url,
-            config=Config(
-                signature_version="s3v4",
-                connect_timeout=5,
-                read_timeout=20,
-                retries={"max_attempts": 3, "mode": "standard"},
-            ),
-        )
-
-    def check_ready(self) -> None:
-        self._client.head_bucket(Bucket=self._bucket)
-
-    def save(self, ticket_id: UUID, content_type: str, content: bytes) -> str:
-        extension = _extension_for(content_type)
-        object_name = f"{ticket_id}/{uuid4()}.{extension}"
-        key = f"{self._key_prefix}/{object_name}" if self._key_prefix else object_name
-        self._client.put_object(
-            Bucket=self._bucket,
-            Key=key,
-            Body=content,
-            ContentType=content_type,
-        )
-        return key
-
-    def delete(self, key: str) -> None:
-        self._client.delete_object(Bucket=self._bucket, Key=key)
-
-    def read(self, key: str) -> StoredEvidence | None:
-        try:
-            response = self._client.get_object(Bucket=self._bucket, Key=key)
-        except ClientError as error:
-            error_code = str(error.response.get("Error", {}).get("Code", ""))
-            if error_code in {"NoSuchKey", "NotFound", "404"}:
-                return None
-            raise
-
-        body = response["Body"]
-        try:
-            content = body.read()
-        finally:
-            close = getattr(body, "close", None)
-            if close is not None:
-                close()
-        content_type = str(response.get("ContentType", "")).lower()
-        if content_type not in SUPPORTED_CONTENT_TYPES:
-            content_type = _content_type_for(Path(key).suffix.lower()) or ""
-        if content_type not in SUPPORTED_CONTENT_TYPES:
-            return None
-        return StoredEvidence(content_type=content_type, content=content)
-
-
 class InMemoryEvidenceStorage:
     def __init__(self) -> None:
         self.content_by_key: dict[str, bytes] = {}
@@ -211,17 +139,7 @@ def create_configured_evidence_storage(
         if session_factory is None:
             raise ValueError("Database evidence storage requires a database session.")
         return DatabaseEvidenceStorage(session_factory)
-    if backend == "s3":
-        settings = get_s3_evidence_settings()
-        return S3EvidenceStorage(
-            bucket=settings.bucket,
-            region=settings.region,
-            endpoint_url=settings.endpoint_url,
-            key_prefix=settings.key_prefix,
-        )
-    raise ValueError(
-        "EVIDENCE_STORAGE_BACKEND must be 'local', 'database', or 's3'."
-    )
+    raise ValueError("EVIDENCE_STORAGE_BACKEND must be 'local' or 'database'.")
 
 
 SUPPORTED_CONTENT_TYPES = {

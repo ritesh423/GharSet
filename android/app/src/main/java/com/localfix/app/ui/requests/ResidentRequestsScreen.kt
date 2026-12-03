@@ -202,7 +202,20 @@ private fun RequestCard(
                 )
                 Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
                 Text(
+                    text = request.nextActionTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                if (request.nextActionMessage.isNotEmpty()) {
+                    Text(
+                        text = request.nextActionMessage,
+                        modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Text(
                     text = "${request.category} · ${request.updatedLabel}",
+                    modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )

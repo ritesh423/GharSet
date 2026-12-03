@@ -15,6 +15,8 @@ data class ResidentRequestDetailUiState(
     val accessWindowLabel: String,
     val assignedWorker: String,
     val updatedLabel: String,
+    val nextActionTitle: String = statusLabel,
+    val nextActionMessage: String = "",
     val photoUri: String?,
     val completionNote: String?,
     val partsUsed: List<String>,

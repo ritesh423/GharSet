@@ -19,6 +19,8 @@ data class ResidentRequestsUiState(
                     category = "Plumbing",
                     statusTone = RequestStatusTone.ACTIVE,
                     statusLabel = "In progress",
+                    nextActionTitle = "Repair in progress",
+                    nextActionMessage = "Arun · Plumbing is working on your request.",
                     updatedLabel = "Updated 18 min ago",
                 ),
                 ResidentRequestItem(
@@ -49,6 +51,8 @@ data class ResidentRequestItem(
     val category: String,
     val statusTone: RequestStatusTone,
     val statusLabel: String,
+    val nextActionTitle: String = statusLabel,
+    val nextActionMessage: String = "",
     val updatedLabel: String,
 )
 

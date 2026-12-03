@@ -423,7 +423,12 @@ private fun ActiveRequestCard(
             )
             Spacer(modifier = Modifier.height(LocalFixSpacing.small))
             Text(
-                text = request.assignedWorker,
+                text = request.nextActionTitle,
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+            Text(
+                text = request.nextActionMessage,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

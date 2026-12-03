@@ -19,6 +19,34 @@ class ResidentRequestDetailScreenTest {
     val composeRule = createComposeRule()
 
     @Test
+    fun requestDetailExplainsWhatHappensNext() {
+        composeRule.setContent {
+            LocalFixTheme {
+                ResidentRequestDetailScreen(
+                    uiState = failedRequestState().copy(
+                        delivery = null,
+                        nextActionTitle = "Awaiting assignment",
+                        nextActionMessage = "The property manager has received your request.",
+                    ),
+                    onBack = {},
+                    onReviewDecisionSelected = {},
+                    onRatingSelected = {},
+                    onFeedbackChanged = {},
+                    onSubmitReview = {},
+                    onRetryDelivery = {},
+                    onDiscardDelivery = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Awaiting assignment")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("The property manager has received your request.")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun failedDeliveryCanBeRetriedOrDiscardedWithConfirmation() {
         var retried = false
         var discarded = false

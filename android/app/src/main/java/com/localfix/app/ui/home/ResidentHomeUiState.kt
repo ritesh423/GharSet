@@ -26,6 +26,8 @@ data class ResidentHomeUiState(
                 statusLabel = "In progress",
                 statusTone = RequestStatusTone.ACTIVE,
                 assignedWorker = "Arun · Plumbing",
+                nextActionTitle = "Repair in progress",
+                nextActionMessage = "Arun · Plumbing is working on your request.",
                 updatedLabel = "Updated 18 min ago",
             ),
             categories = listOf(
@@ -45,6 +47,8 @@ data class MaintenanceRequestSummary(
     val statusLabel: String,
     val statusTone: RequestStatusTone,
     val assignedWorker: String,
+    val nextActionTitle: String = statusLabel,
+    val nextActionMessage: String = "",
     val updatedLabel: String,
 )
 

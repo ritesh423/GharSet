@@ -49,6 +49,14 @@ class ResidentViewModelTest {
             "The tap keeps dripping even when fully closed.",
             viewModel.uiState.value.requestDetails["LF-1042"]?.description,
         )
+        assertEquals(
+            "Repair in progress",
+            viewModel.uiState.value.requestDetails["LF-1042"]?.nextActionTitle,
+        )
+        assertEquals(
+            "Arun · Plumbing is working on your request.",
+            viewModel.uiState.value.requestDetails["LF-1042"]?.nextActionMessage,
+        )
     }
 
     @Test

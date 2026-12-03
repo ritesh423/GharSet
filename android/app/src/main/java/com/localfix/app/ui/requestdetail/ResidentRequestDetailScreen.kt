@@ -94,6 +94,28 @@ fun ResidentRequestDetailScreen(
                 )
             }
         }
+        item {
+            DetailSection(title = "What happens next") {
+                Text(
+                    text = uiState.nextActionTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (uiState.nextActionMessage.isNotEmpty()) {
+                    Text(
+                        text = uiState.nextActionMessage,
+                        modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    text = uiState.updatedLabel,
+                    modifier = Modifier.padding(top = LocalFixSpacing.small),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
         uiState.photoUri?.let { photoUri ->
             item {
                 DetailSection(title = "Photo evidence") {

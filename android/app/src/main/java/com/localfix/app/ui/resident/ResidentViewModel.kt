@@ -492,6 +492,8 @@ private fun createResidentUiState(
                     statusLabel = request.displayStatusLabel,
                     statusTone = request.displayStatusTone,
                     assignedWorker = request.assignedWorker,
+                    nextActionTitle = request.nextActionTitle,
+                    nextActionMessage = request.nextActionMessage,
                     updatedLabel = request.updatedLabel,
                 )
             },
@@ -516,6 +518,8 @@ private fun createResidentUiState(
                     category = request.category.label,
                     statusTone = request.displayStatusTone,
                     statusLabel = request.displayStatusLabel,
+                    nextActionTitle = request.nextActionTitle,
+                    nextActionMessage = request.nextActionMessage,
                     updatedLabel = request.updatedLabel,
                 )
             },
@@ -571,6 +575,8 @@ private fun MaintenanceRequest.toDetailUiState(
         accessWindowLabel = accessWindow.label,
         assignedWorker = assignedWorker,
         updatedLabel = updatedLabel,
+        nextActionTitle = nextActionTitle,
+        nextActionMessage = nextActionMessage,
         photoUri = photoUri,
         issuePhotoUrl = issuePhotoUrl,
         completionNote = completionNote,
@@ -678,6 +684,40 @@ private val MaintenanceRequest.displayStatusTone: RequestStatusTone
         RequestDeliveryState.PENDING -> RequestStatusTone.NEUTRAL
         RequestDeliveryState.FAILED -> RequestStatusTone.ATTENTION
         RequestDeliveryState.SYNCED -> status.tone
+    }
+
+private val MaintenanceRequest.nextActionTitle: String
+    get() = when (deliveryState) {
+        RequestDeliveryState.PENDING -> "Waiting to send"
+        RequestDeliveryState.FAILED -> "Request wasn't sent"
+        RequestDeliveryState.SYNCED -> when (status) {
+            TicketStatus.OPEN -> "Awaiting assignment"
+            TicketStatus.ASSIGNED -> "Worker assigned"
+            TicketStatus.IN_PROGRESS -> "Repair in progress"
+            TicketStatus.BLOCKED -> "The property team is helping"
+            TicketStatus.AWAITING_CONFIRMATION -> "Ready for your review"
+            TicketStatus.COMPLETED -> "Repair confirmed"
+            TicketStatus.CANCELLED -> "Request cancelled"
+        }
+    }
+
+private val MaintenanceRequest.nextActionMessage: String
+    get() = when (deliveryState) {
+        RequestDeliveryState.PENDING ->
+            "Your request is saved on this device and will send automatically when connected."
+        RequestDeliveryState.FAILED ->
+            "Your details are still saved. Retry when LocalFix can reach the property team."
+        RequestDeliveryState.SYNCED -> when (status) {
+            TicketStatus.OPEN -> "The property manager has received your request."
+            TicketStatus.ASSIGNED -> "$assignedWorker will handle your request."
+            TicketStatus.IN_PROGRESS -> "$assignedWorker is working on your request."
+            TicketStatus.BLOCKED ->
+                "The repair cannot continue yet. The property manager owns the next step."
+            TicketStatus.AWAITING_CONFIRMATION ->
+                "The worker marked the repair complete. Check the result and respond."
+            TicketStatus.COMPLETED -> "You accepted the finished repair."
+            TicketStatus.CANCELLED -> "No further work is scheduled for this request."
+        }
     }
 
 private val terminalStatuses = setOf(

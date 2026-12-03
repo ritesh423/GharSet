@@ -29,6 +29,7 @@ class ResidentHomeScreenTest {
         composeRule.onNodeWithText("Lakeview Residency").assertIsDisplayed()
         composeRule.onNodeWithText("Report an issue").assertIsDisplayed()
         composeRule.onNodeWithText("Leaking kitchen tap").assertIsDisplayed()
+        composeRule.onNodeWithText("Repair in progress").assertIsDisplayed()
     }
 
     @Test

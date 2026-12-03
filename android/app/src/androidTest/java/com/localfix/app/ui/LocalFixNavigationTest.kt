@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.localfix.app.data.AppContainer
 import com.localfix.app.data.draft.InMemoryRequestDraftRepository
@@ -40,15 +41,17 @@ class LocalFixNavigationTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
         composeRule.onNodeWithText("Your home, taken care of.").assertIsDisplayed()
         composeRule.onNodeWithText("Report an issue").performClick()
-        composeRule.onNodeWithText("Give the maintenance team enough detail to act quickly.")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("Describe the problem").assertIsDisplayed()
         composeRule.onNodeWithTag("request-category-plumbing").performClick()
         composeRule.onNodeWithTag("request-title").performTextInput("Water dripping below sink")
         composeRule.onNodeWithTag("request-description").performTextInput(
             "Water collects below the kitchen sink after using the tap.",
         )
-        composeRule.onNodeWithTag("create-request-list").performScrollToIndex(6)
-        composeRule.onNodeWithTag("submit-request").performClick()
+        composeRule.onNodeWithTag("next-request-step").performScrollTo().performClick()
+        composeRule.onNodeWithText("Add evidence").assertIsDisplayed()
+        composeRule.onNodeWithTag("next-request-step").performScrollTo().performClick()
+        composeRule.onNodeWithText("Plan the visit").assertIsDisplayed()
+        composeRule.onNodeWithTag("submit-request").performScrollTo().performClick()
         composeRule.onNodeWithText("My requests").assertIsDisplayed()
         composeRule.onNodeWithText("Water dripping below sink").assertIsDisplayed()
         composeRule.onNodeWithText("Water dripping below sink").performClick()

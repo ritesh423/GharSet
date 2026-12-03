@@ -25,6 +25,7 @@ class CreateRequestScreenTest {
                         draft = RequestDraft(
                             photoUri = "content://localfix/photo/test",
                         ),
+                        step = CreateRequestStep.EVIDENCE,
                     ),
                     onBack = {},
                     onDiscard = {},
@@ -36,6 +37,8 @@ class CreateRequestScreenTest {
                     onPhotoSelected = {},
                     onPhotoRemoved = { removeCalled = true },
                     onPhotoSelectionFailed = {},
+                    onNext = {},
+                    onPrevious = {},
                     onSubmit = {},
                 )
             }
@@ -46,5 +49,41 @@ class CreateRequestScreenTest {
         composeRule.onNodeWithTag("remove-request-photo").performClick()
 
         assertTrue(removeCalled)
+    }
+
+    @Test
+    fun visitStepShowsFinalReviewAndSubmitAction() {
+        composeRule.setContent {
+            LocalFixTheme {
+                CreateRequestScreen(
+                    uiState = CreateRequestUiState(
+                        draft = RequestDraft(
+                            category = com.localfix.app.data.model.ServiceCategory.PLUMBING,
+                            title = "Water dripping below sink",
+                            description = "Water collects below the kitchen sink after using the tap.",
+                        ),
+                        step = CreateRequestStep.VISIT,
+                    ),
+                    onBack = {},
+                    onDiscard = {},
+                    onCategorySelected = {},
+                    onTitleChanged = {},
+                    onDescriptionChanged = {},
+                    onUrgencySelected = {},
+                    onAccessWindowSelected = {},
+                    onPhotoSelected = {},
+                    onPhotoRemoved = {},
+                    onPhotoSelectionFailed = {},
+                    onNext = {},
+                    onPrevious = {},
+                    onSubmit = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Step 3 of 3").assertIsDisplayed()
+        composeRule.onNodeWithText("Review request").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Water dripping below sink").assertIsDisplayed()
+        composeRule.onNodeWithTag("submit-request").performScrollTo().assertIsDisplayed()
     }
 }

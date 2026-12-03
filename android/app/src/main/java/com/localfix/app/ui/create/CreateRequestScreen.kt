@@ -32,6 +32,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
@@ -72,10 +73,15 @@ fun CreateRequestScreen(
     onPhotoSelected: (String) -> Unit,
     onPhotoRemoved: () -> Unit,
     onPhotoSelectionFailed: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackHandler(onBack = onBack)
+    val handleBack = {
+        if (uiState.step == CreateRequestStep.PROBLEM) onBack() else onPrevious()
+    }
+    BackHandler(onBack = handleBack)
     val context = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -100,76 +106,19 @@ fun CreateRequestScreen(
         contentPadding = PaddingValues(bottom = LocalFixSpacing.large),
     ) {
         item {
-            CreateRequestHeader(onBack)
+            CreateRequestHeader(step = uiState.step, onBack = handleBack)
         }
         item {
-            FormSection(
-                title = "Service category",
-                supportingText = "Choose the team most likely to handle this.",
-            ) {
-                CategoryPicker(
-                    selected = uiState.draft.category,
-                    onSelected = onCategorySelected,
+            when (uiState.step) {
+                CreateRequestStep.PROBLEM -> ProblemStep(
+                    uiState = uiState,
+                    onCategorySelected = onCategorySelected,
+                    onTitleChanged = onTitleChanged,
+                    onDescriptionChanged = onDescriptionChanged,
                 )
-                uiState.errors.category?.let { error ->
-                    FormError(error)
-                }
-            }
-        }
-        item {
-            FormSection(
-                title = "What is happening?",
-                supportingText = "Keep the title short, then add useful detail.",
-            ) {
-                OutlinedTextField(
-                    value = uiState.draft.title,
-                    onValueChange = onTitleChanged,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("request-title"),
-                    label = { Text("Short title") },
-                    placeholder = { Text("Leaking tap under the sink") },
-                    supportingText = {
-                        Text(uiState.errors.title ?: "${uiState.draft.title.length}/80")
-                    },
-                    isError = uiState.errors.title != null,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Sentences,
-                    ),
-                    singleLine = true,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-                OutlinedTextField(
-                    value = uiState.draft.description,
-                    onValueChange = onDescriptionChanged,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("request-description"),
-                    label = { Text("Description") },
-                    placeholder = { Text("Tell the worker what you noticed and where.") },
-                    supportingText = {
-                        Text(
-                            uiState.errors.description
-                                ?: "${uiState.draft.description.length}/500",
-                        )
-                    },
-                    isError = uiState.errors.description != null,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Sentences,
-                    ),
-                    minLines = 4,
-                    maxLines = 6,
-                )
-            }
-        }
-        item {
-            FormSection(
-                title = "Add a photo",
-                supportingText = "A clear photo helps the maintenance team prepare before arrival.",
-            ) {
-                PhotoEvidencePicker(
-                    photoUri = uiState.draft.photoUri,
-                    error = uiState.photoError,
+                CreateRequestStep.EVIDENCE -> EvidenceStep(
+                    uiState = uiState,
+                    onUrgencySelected = onUrgencySelected,
                     onChoosePhoto = {
                         photoPicker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
                     },
@@ -178,104 +127,271 @@ fun CreateRequestScreen(
                         onPhotoRemoved()
                     },
                 )
-            }
-        }
-        item {
-            FormSection(
-                title = "How soon does it need attention?",
-                supportingText = "This is your suggestion. The manager sets final priority.",
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
-                ) {
-                    UrgencySuggestion.entries.forEach { urgency ->
-                        FilterChip(
-                            selected = uiState.draft.urgencySuggestion == urgency,
-                            onClick = { onUrgencySelected(urgency) },
-                            label = { Text(urgency.label) },
-                        )
-                    }
-                }
-            }
-        }
-        item {
-            FormSection(
-                title = "Preferred access time",
-                supportingText = "Choose when maintenance can enter the apartment.",
-            ) {
-                AccessWindow.entries.forEach { accessWindow ->
-                    Surface(
-                        onClick = { onAccessWindowSelected(accessWindow) },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(LocalFixRadius.medium),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = LocalFixSpacing.small,
-                                vertical = LocalFixSpacing.extraSmall,
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = uiState.draft.accessWindow == accessWindow,
-                                onClick = null,
-                            )
-                            Text(
-                                text = accessWindow.label,
-                                modifier = Modifier.padding(start = LocalFixSpacing.small),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            Column(
-                modifier = Modifier.padding(horizontal = LocalFixSpacing.medium),
-            ) {
-                uiState.submissionError?.let { error ->
-                    FormError(error)
-                    Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-                }
-                Button(
-                    onClick = onSubmit,
-                    enabled = !uiState.isSubmitting,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("submit-request"),
-                    shape = RoundedCornerShape(LocalFixRadius.medium),
-                    contentPadding = PaddingValues(vertical = 14.dp),
-                ) {
-                    if (uiState.isSubmitting) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp,
-                        )
-                    } else {
-                        Text("Submit request")
-                    }
-                }
-                TextButton(
-                    onClick = {
-                        uiState.draft.photoUri?.let { uri -> releasePhotoAccess(context, uri) }
-                        onDiscard()
-                    },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) {
-                    Text("Discard draft")
-                }
-                Text(
-                    text = "Your draft and selected photo are saved automatically.",
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
+                CreateRequestStep.VISIT -> VisitStep(
+                    uiState = uiState,
+                    onAccessWindowSelected = onAccessWindowSelected,
                 )
             }
         }
+        item {
+            CreateRequestActions(
+                uiState = uiState,
+                onNext = onNext,
+                onPrevious = onPrevious,
+                onSubmit = onSubmit,
+                onDiscard = {
+                    uiState.draft.photoUri?.let { uri -> releasePhotoAccess(context, uri) }
+                    onDiscard()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProblemStep(
+    uiState: CreateRequestUiState,
+    onCategorySelected: (ServiceCategory) -> Unit,
+    onTitleChanged: (String) -> Unit,
+    onDescriptionChanged: (String) -> Unit,
+) {
+    Column(modifier = Modifier.testTag("request-step-problem")) {
+        FormSection(
+            title = "Service category",
+            supportingText = "Choose the team most likely to handle this.",
+        ) {
+            CategoryPicker(selected = uiState.draft.category, onSelected = onCategorySelected)
+            uiState.errors.category?.let { error -> FormError(error) }
+        }
+        FormSection(
+            title = "What is happening?",
+            supportingText = "Keep the title short, then add useful detail.",
+        ) {
+            OutlinedTextField(
+                value = uiState.draft.title,
+                onValueChange = onTitleChanged,
+                modifier = Modifier.fillMaxWidth().testTag("request-title"),
+                label = { Text("Short title") },
+                placeholder = { Text("Leaking tap under the sink") },
+                supportingText = {
+                    Text(uiState.errors.title ?: "${uiState.draft.title.length}/80")
+                },
+                isError = uiState.errors.title != null,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                ),
+                singleLine = true,
+            )
+            Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+            OutlinedTextField(
+                value = uiState.draft.description,
+                onValueChange = onDescriptionChanged,
+                modifier = Modifier.fillMaxWidth().testTag("request-description"),
+                label = { Text("Description") },
+                placeholder = { Text("Tell the worker what you noticed and where.") },
+                supportingText = {
+                    Text(
+                        uiState.errors.description
+                            ?: "${uiState.draft.description.length}/500",
+                    )
+                },
+                isError = uiState.errors.description != null,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                ),
+                minLines = 4,
+                maxLines = 6,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EvidenceStep(
+    uiState: CreateRequestUiState,
+    onUrgencySelected: (UrgencySuggestion) -> Unit,
+    onChoosePhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
+) {
+    Column(modifier = Modifier.testTag("request-step-evidence")) {
+        FormSection(
+            title = "Add a photo",
+            supportingText = "A clear photo helps the maintenance team prepare before arrival.",
+        ) {
+            PhotoEvidencePicker(
+                photoUri = uiState.draft.photoUri,
+                error = uiState.photoError,
+                onChoosePhoto = onChoosePhoto,
+                onRemovePhoto = onRemovePhoto,
+            )
+        }
+        FormSection(
+            title = "How soon does it need attention?",
+            supportingText = "This is your suggestion. The manager sets final priority.",
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
+            ) {
+                UrgencySuggestion.entries.forEach { urgency ->
+                    FilterChip(
+                        selected = uiState.draft.urgencySuggestion == urgency,
+                        onClick = { onUrgencySelected(urgency) },
+                        label = { Text(urgency.label) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VisitStep(
+    uiState: CreateRequestUiState,
+    onAccessWindowSelected: (AccessWindow) -> Unit,
+) {
+    Column(modifier = Modifier.testTag("request-step-visit")) {
+        FormSection(
+            title = "Preferred access time",
+            supportingText = "Choose when maintenance can enter the apartment.",
+        ) {
+            AccessWindow.entries.forEach { accessWindow ->
+                Surface(
+                    onClick = { onAccessWindowSelected(accessWindow) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(LocalFixRadius.medium),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(
+                            horizontal = LocalFixSpacing.small,
+                            vertical = LocalFixSpacing.extraSmall,
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = uiState.draft.accessWindow == accessWindow,
+                            onClick = null,
+                        )
+                        Text(
+                            text = accessWindow.label,
+                            modifier = Modifier.padding(start = LocalFixSpacing.small),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        }
+        FormSection(
+            title = "Review request",
+            supportingText = "Check the main details before sending.",
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(LocalFixRadius.large),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+                    ReviewRow("Service", uiState.draft.category?.label ?: "Not selected")
+                    ReviewRow("Issue", uiState.draft.title)
+                    ReviewRow("Urgency", uiState.draft.urgencySuggestion.label)
+                    ReviewRow(
+                        "Photo",
+                        if (uiState.draft.photoUri == null) "Not attached" else "Attached",
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewRow(label: String, value: String) {
+    Text(
+        text = label,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+    )
+    Text(
+        text = value,
+        modifier = Modifier.padding(bottom = LocalFixSpacing.small),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
+@Composable
+private fun CreateRequestActions(
+    uiState: CreateRequestUiState,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSubmit: () -> Unit,
+    onDiscard: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = LocalFixSpacing.medium)) {
+        uiState.submissionError?.let { error ->
+            FormError(error)
+            Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
+        ) {
+            if (uiState.step != CreateRequestStep.PROBLEM) {
+                OutlinedButton(
+                    onClick = onPrevious,
+                    modifier = Modifier.weight(1f).testTag("previous-request-step"),
+                    enabled = !uiState.isSubmitting,
+                    shape = RoundedCornerShape(LocalFixRadius.medium),
+                    contentPadding = PaddingValues(vertical = 14.dp),
+                ) {
+                    Text("Back")
+                }
+            }
+            Button(
+                onClick = if (uiState.step == CreateRequestStep.VISIT) onSubmit else onNext,
+                enabled = !uiState.isSubmitting,
+                modifier = Modifier
+                    .weight(if (uiState.step == CreateRequestStep.PROBLEM) 2f else 1f)
+                    .testTag(
+                        if (uiState.step == CreateRequestStep.VISIT) {
+                            "submit-request"
+                        } else {
+                            "next-request-step"
+                        },
+                    ),
+                shape = RoundedCornerShape(LocalFixRadius.medium),
+                contentPadding = PaddingValues(vertical = 14.dp),
+            ) {
+                if (uiState.isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Text(
+                        if (uiState.step == CreateRequestStep.VISIT) {
+                            "Submit request"
+                        } else {
+                            "Continue"
+                        },
+                    )
+                }
+            }
+        }
+        TextButton(
+            onClick = onDiscard,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        ) {
+            Text("Discard draft")
+        }
+        Text(
+            text = "Your draft and selected photo are saved automatically.",
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
@@ -382,7 +498,10 @@ private fun PhotoEvidencePicker(
 }
 
 @Composable
-private fun CreateRequestHeader(onBack: () -> Unit) {
+private fun CreateRequestHeader(
+    step: CreateRequestStep,
+    onBack: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -398,7 +517,7 @@ private fun CreateRequestHeader(onBack: () -> Unit) {
                 start = LocalFixSpacing.small,
                 end = LocalFixSpacing.large,
                 top = LocalFixSpacing.small,
-                bottom = LocalFixSpacing.extraLarge,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         IconButton(onClick = onBack) {
@@ -409,17 +528,34 @@ private fun CreateRequestHeader(onBack: () -> Unit) {
             )
         }
         Text(
-            text = "Report an issue",
+            text = "Step ${step.number} of ${CreateRequestStep.entries.size}",
+            modifier = Modifier.padding(start = LocalFixSpacing.medium),
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+        Text(
+            text = step.title,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),
             color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineMedium,
         )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
         Text(
-            text = "Give the maintenance team enough detail to act quickly.",
+            text = step.supportingText,
             modifier = Modifier.padding(start = LocalFixSpacing.medium),
             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.74f),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+        LinearProgressIndicator(
+            progress = { step.number.toFloat() / CreateRequestStep.entries.size },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = LocalFixSpacing.medium)
+                .testTag("request-step-progress"),
+            color = MaterialTheme.colorScheme.secondary,
+            trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f),
         )
     }
 }
@@ -515,6 +651,8 @@ private fun CreateRequestPreview() {
             onPhotoSelected = {},
             onPhotoRemoved = {},
             onPhotoSelectionFailed = {},
+            onNext = {},
+            onPrevious = {},
             onSubmit = {},
         )
     }

@@ -21,6 +21,7 @@ import com.localfix.app.data.resident.RequestSyncState
 import com.localfix.app.data.resident.ResidentRequestEvent
 import com.localfix.app.ui.home.MaintenanceRequestSummary
 import com.localfix.app.ui.create.CreateRequestUiState
+import com.localfix.app.ui.create.CreateRequestStep
 import com.localfix.app.ui.create.RequestDraft
 import com.localfix.app.ui.create.RequestDraftErrors
 import com.localfix.app.ui.components.RequestLoadUiState
@@ -356,6 +357,37 @@ class ResidentViewModel(
         }
     }
 
+    fun advanceRequestDraft() {
+        when (mutableCreateRequestState.value.step) {
+            CreateRequestStep.PROBLEM -> {
+                val errors = mutableCreateRequestState.value.draft.validateProblem()
+                if (errors.hasErrors) {
+                    mutableCreateRequestState.update { it.copy(errors = errors) }
+                } else {
+                    mutableCreateRequestState.update {
+                        it.copy(step = CreateRequestStep.EVIDENCE, errors = RequestDraftErrors())
+                    }
+                }
+            }
+            CreateRequestStep.EVIDENCE -> mutableCreateRequestState.update {
+                it.copy(step = CreateRequestStep.VISIT)
+            }
+            CreateRequestStep.VISIT -> submitRequestDraft()
+        }
+    }
+
+    fun retreatRequestDraft() {
+        mutableCreateRequestState.update { state ->
+            state.copy(
+                step = when (state.step) {
+                    CreateRequestStep.PROBLEM -> CreateRequestStep.PROBLEM
+                    CreateRequestStep.EVIDENCE -> CreateRequestStep.PROBLEM
+                    CreateRequestStep.VISIT -> CreateRequestStep.EVIDENCE
+                },
+            )
+        }
+    }
+
     fun removeDraftPhoto() {
         updateDraft { state ->
             state.copy(
@@ -468,6 +500,8 @@ private fun RequestDraft.validate(): RequestDraftErrors = RequestDraftErrors(
         null
     },
 )
+
+private fun RequestDraft.validateProblem(): RequestDraftErrors = validate()
 
 private fun RequestDraft.toNewRequest(): NewMaintenanceRequest = NewMaintenanceRequest(
     clientRequestId = clientRequestId,

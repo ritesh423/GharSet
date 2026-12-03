@@ -185,6 +185,8 @@ fun ResidentNavigation(
                     onPhotoSelected = residentViewModel::updateDraftPhoto,
                     onPhotoRemoved = residentViewModel::removeDraftPhoto,
                     onPhotoSelectionFailed = residentViewModel::reportPhotoSelectionFailure,
+                    onNext = residentViewModel::advanceRequestDraft,
+                    onPrevious = residentViewModel::retreatRequestDraft,
                     onSubmit = residentViewModel::submitRequestDraft,
                 )
             }

@@ -16,6 +16,7 @@ import com.localfix.app.data.model.ServiceCategory
 import com.localfix.app.data.model.TicketStatus
 import com.localfix.app.testing.MainDispatcherRule
 import com.localfix.app.ui.components.RequestLoadUiState
+import com.localfix.app.ui.create.CreateRequestStep
 import com.localfix.app.ui.requests.RequestFilter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -110,6 +111,29 @@ class ResidentViewModelTest {
         assertEquals("Choose a service category", viewModel.createRequestState.value.errors.category)
         assertEquals("Enter at least 5 characters", viewModel.createRequestState.value.errors.title)
         assertEquals(false, viewModel.createRequestState.value.isSubmitting)
+    }
+
+    @Test
+    fun guidedRequestFlowValidatesProblemBeforeAdvancing() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.advanceRequestDraft()
+
+        assertEquals(CreateRequestStep.PROBLEM, viewModel.createRequestState.value.step)
+        assertEquals("Choose a service category", viewModel.createRequestState.value.errors.category)
+
+        viewModel.updateDraftCategory(ServiceCategory.PLUMBING)
+        viewModel.updateDraftTitle("Water dripping below sink")
+        viewModel.updateDraftDescription(
+            "Water collects below the kitchen sink after using the tap.",
+        )
+        viewModel.advanceRequestDraft()
+
+        assertEquals(CreateRequestStep.EVIDENCE, viewModel.createRequestState.value.step)
+        viewModel.advanceRequestDraft()
+        assertEquals(CreateRequestStep.VISIT, viewModel.createRequestState.value.step)
+        viewModel.retreatRequestDraft()
+        assertEquals(CreateRequestStep.EVIDENCE, viewModel.createRequestState.value.step)
     }
 
     @Test

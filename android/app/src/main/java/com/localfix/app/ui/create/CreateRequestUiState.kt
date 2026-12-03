@@ -8,11 +8,34 @@ import java.util.UUID
 data class CreateRequestUiState(
     val draft: RequestDraft = RequestDraft(),
     val errors: RequestDraftErrors = RequestDraftErrors(),
+    val step: CreateRequestStep = CreateRequestStep.PROBLEM,
     val isSubmitting: Boolean = false,
     val submissionError: String? = null,
     val submittedRequestId: String? = null,
     val photoError: String? = null,
 )
+
+enum class CreateRequestStep(
+    val number: Int,
+    val title: String,
+    val supportingText: String,
+) {
+    PROBLEM(
+        number = 1,
+        title = "Describe the problem",
+        supportingText = "Tell the maintenance team what needs attention.",
+    ),
+    EVIDENCE(
+        number = 2,
+        title = "Add evidence",
+        supportingText = "A photo and urgency help the team prepare.",
+    ),
+    VISIT(
+        number = 3,
+        title = "Plan the visit",
+        supportingText = "Choose an access time and review your request.",
+    ),
+}
 
 data class RequestDraft(
     val clientRequestId: String = UUID.randomUUID().toString(),

@@ -13,6 +13,8 @@ interface ResidentRepository {
 
     suspend fun refreshRequests()
 
+    suspend fun listRequestEvents(ticketId: String): List<ResidentRequestEvent> = emptyList()
+
     suspend fun retryFailedRequest(clientRequestId: String)
 
     suspend fun discardFailedRequest(clientRequestId: String)

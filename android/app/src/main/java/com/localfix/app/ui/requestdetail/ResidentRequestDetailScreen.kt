@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.AssignmentInd
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.CloudQueue
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Refresh
@@ -115,6 +116,9 @@ fun ResidentRequestDetailScreen(
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
+        }
+        item {
+            RequestProgressSection(uiState)
         }
         uiState.photoUri?.let { photoUri ->
             item {
@@ -250,6 +254,103 @@ fun ResidentRequestDetailScreen(
         }
         item {
             Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge))
+        }
+    }
+}
+
+@Composable
+private fun RequestProgressSection(uiState: ResidentRequestDetailUiState) {
+    DetailSection(title = "Progress") {
+        when {
+            uiState.isTimelineLoading -> {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("resident-timeline-loading"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = "Loading request progress…",
+                        modifier = Modifier.padding(start = LocalFixSpacing.small),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            uiState.timelineError != null -> {
+                Text(
+                    text = uiState.timelineError,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            uiState.timeline.isEmpty() -> {
+                Text(
+                    text = "Progress will appear here after this request reaches the property team.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            else -> {
+                Column(modifier = Modifier.testTag("resident-timeline")) {
+                    uiState.timeline.forEachIndexed { index, event ->
+                        ResidentTimelineRow(
+                            event = event,
+                            showConnector = index < uiState.timeline.lastIndex,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResidentTimelineRow(
+    event: ResidentTimelineItem,
+    showConnector: Boolean,
+) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = Icons.Outlined.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(22.dp),
+            )
+            if (showConnector) {
+                Box(
+                    modifier = Modifier
+                        .padding(vertical = LocalFixSpacing.extraSmall)
+                        .size(width = 2.dp, height = 36.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant),
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(
+                    start = LocalFixSpacing.small,
+                    bottom = if (showConnector) LocalFixSpacing.small else 0.dp,
+                ),
+        ) {
+            Text(text = event.title, style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = "${event.actorLabel} · ${event.timeLabel}",
+                modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            event.detail?.takeIf(String::isNotBlank)?.let { detail ->
+                Text(
+                    text = detail,
+                    modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

@@ -14,6 +14,7 @@ import com.localfix.app.data.local.ResidentRequestStore
 import com.localfix.app.data.local.ResidentTicketEntity
 import com.localfix.app.data.remote.TicketApi
 import com.localfix.app.data.remote.TicketResponse
+import com.localfix.app.data.remote.TicketEventResponse
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -84,6 +85,9 @@ class ApiResidentRepository(
         pendingRequestSyncScheduler.schedule(request.clientRequestId, replaceExisting = false)
         return request.clientRequestId
     }
+
+    override suspend fun listRequestEvents(ticketId: String): List<ResidentRequestEvent> =
+        ticketApi.listTicketEvents(ticketId).map { it.toResidentRequestEvent(clock) }
 
     override suspend fun retryFailedRequest(clientRequestId: String) {
         val request = requireNotNull(
@@ -219,5 +223,48 @@ private fun String.toUpdatedLabel(clock: Clock): String {
         elapsed.toHours() < 1 -> "Updated ${elapsed.toMinutes()} min ago"
         elapsed.toDays() < 1 -> "Updated ${elapsed.toHours()} hr ago"
         else -> "Updated ${elapsed.toDays()} days ago"
+    }
+}
+
+private fun TicketEventResponse.toResidentRequestEvent(clock: Clock) = ResidentRequestEvent(
+    id = id,
+    title = action.toResidentEventTitle(),
+    detail = detail,
+    actorLabel = actorRole.toActorLabel(),
+    timeLabel = createdAt.toTimelineTimeLabel(clock),
+    ticketVersion = ticketVersion,
+)
+
+private fun String.toResidentEventTitle(): String = when (this) {
+    "create" -> "Request reported"
+    "assign", "reassign" -> "Worker assigned"
+    "start" -> "Repair started"
+    "report_blocker" -> "Repair blocked"
+    "resolve_blocker" -> "Repair unblocked"
+    "submit_proof" -> "Ready for resident review"
+    "confirm" -> "Repair confirmed"
+    "request_rework" -> "More work requested"
+    "cancel" -> "Request cancelled"
+    "history_started" -> "Progress tracking started"
+    else -> replace('_', ' ').replaceFirstChar(Char::uppercase)
+}
+
+private fun String.toActorLabel(): String = when (this) {
+    "resident" -> "Resident"
+    "manager" -> "Property manager"
+    "worker" -> "Maintenance worker"
+    "system" -> "LocalFix"
+    else -> replace('_', ' ').replaceFirstChar(Char::uppercase)
+}
+
+private fun String.toTimelineTimeLabel(clock: Clock): String {
+    val elapsed = runCatching {
+        Duration.between(Instant.parse(this), clock.instant()).coerceAtLeast(Duration.ZERO)
+    }.getOrDefault(Duration.ZERO)
+    return when {
+        elapsed.toMinutes() < 1 -> "Just now"
+        elapsed.toHours() < 1 -> "${elapsed.toMinutes()} min ago"
+        elapsed.toDays() < 1 -> "${elapsed.toHours()} hr ago"
+        else -> "${elapsed.toDays()} days ago"
     }
 }

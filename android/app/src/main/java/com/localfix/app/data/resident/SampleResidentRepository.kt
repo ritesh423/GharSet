@@ -93,6 +93,37 @@ class SampleResidentRepository : ResidentRepository {
 
     override suspend fun refreshRequests() = Unit
 
+    override suspend fun listRequestEvents(ticketId: String): List<ResidentRequestEvent> =
+        when (ticketId) {
+            "LF-1042" -> listOf(
+                ResidentRequestEvent(
+                    id = "event-created",
+                    title = "Request reported",
+                    detail = "Maintenance request created.",
+                    actorLabel = "Resident",
+                    timeLabel = "1 hr ago",
+                    ticketVersion = 1,
+                ),
+                ResidentRequestEvent(
+                    id = "event-assigned",
+                    title = "Worker assigned",
+                    detail = "Assigned to Arun with soon priority.",
+                    actorLabel = "Property manager",
+                    timeLabel = "35 min ago",
+                    ticketVersion = 2,
+                ),
+                ResidentRequestEvent(
+                    id = "event-started",
+                    title = "Repair started",
+                    detail = "Worker started the repair.",
+                    actorLabel = "Maintenance worker",
+                    timeLabel = "18 min ago",
+                    ticketVersion = 3,
+                ),
+            )
+            else -> emptyList()
+        }
+
     override suspend fun retryFailedRequest(clientRequestId: String) = Unit
 
     override suspend fun discardFailedRequest(clientRequestId: String) = Unit

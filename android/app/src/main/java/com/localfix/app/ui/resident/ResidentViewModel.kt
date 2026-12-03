@@ -18,6 +18,7 @@ import com.localfix.app.data.model.TicketStatus
 import com.localfix.app.data.model.UrgencySuggestion
 import com.localfix.app.data.resident.ResidentRepository
 import com.localfix.app.data.resident.RequestSyncState
+import com.localfix.app.data.resident.ResidentRequestEvent
 import com.localfix.app.ui.home.MaintenanceRequestSummary
 import com.localfix.app.ui.create.CreateRequestUiState
 import com.localfix.app.ui.create.RequestDraft
@@ -31,6 +32,7 @@ import com.localfix.app.ui.requestdetail.ResidentRequestDetailUiState
 import com.localfix.app.ui.requestdetail.RequestDeliveryUiState
 import com.localfix.app.ui.requestdetail.ReviewDeliveryUiState
 import com.localfix.app.ui.requestdetail.ResidentReviewUiState
+import com.localfix.app.ui.requestdetail.ResidentTimelineItem
 import com.localfix.app.ui.requests.RequestFilter
 import com.localfix.app.ui.requests.RequestStatusTone
 import com.localfix.app.ui.requests.ResidentRequestItem
@@ -53,6 +55,7 @@ class ResidentViewModel(
     private val reviewState = MutableStateFlow(ResidentReviewState())
     private val deliveryActionState = MutableStateFlow(DeliveryActionState())
     private val mutableDiscardedRequestId = MutableStateFlow<String?>(null)
+    private val requestTimelineState = MutableStateFlow(RequestTimelineState())
     private var hasEditedDraft = false
 
     val createRequestState = mutableCreateRequestState.asStateFlow()
@@ -70,14 +73,18 @@ class ResidentViewModel(
         refreshRequests()
     }
 
-    val uiState = combine(
+    private val baseUiState = combine(
         repository.residentData,
         repository.requestSyncState,
         selectedFilter,
         reviewState,
         deliveryActionState,
         ::createResidentUiState,
-    ).stateIn(
+    )
+
+    val uiState = combine(baseUiState, requestTimelineState) { state, timelineState ->
+        state.withTimeline(timelineState)
+    }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,
         initialValue = createResidentUiState(
@@ -114,6 +121,35 @@ class ResidentViewModel(
         }
         if (deliveryActionState.value.ticketId != ticketId) {
             deliveryActionState.value = DeliveryActionState(ticketId = ticketId)
+        }
+        val request = repository.residentData.value.requests.find { it.id == ticketId }
+        if (request?.deliveryState != RequestDeliveryState.SYNCED) {
+            requestTimelineState.value = RequestTimelineState(ticketId = ticketId, hasLoaded = true)
+            return
+        }
+        val currentTimeline = requestTimelineState.value
+        if (currentTimeline.ticketId == ticketId &&
+            (currentTimeline.isLoading || currentTimeline.hasLoaded)
+        ) {
+            return
+        }
+        requestTimelineState.value = RequestTimelineState(ticketId = ticketId, isLoading = true)
+        viewModelScope.launch {
+            runCatching { repository.listRequestEvents(ticketId) }
+                .onSuccess { events ->
+                    requestTimelineState.value = RequestTimelineState(
+                        ticketId = ticketId,
+                        events = events,
+                        hasLoaded = true,
+                    )
+                }
+                .onFailure {
+                    requestTimelineState.value = RequestTimelineState(
+                        ticketId = ticketId,
+                        error = "Couldn't load this request's progress.",
+                        hasLoaded = true,
+                    )
+                }
         }
     }
 
@@ -651,6 +687,38 @@ private data class DeliveryActionState(
     val ticketId: String? = null,
     val isWorking: Boolean = false,
     val actionError: String? = null,
+)
+
+private data class RequestTimelineState(
+    val ticketId: String? = null,
+    val events: List<ResidentRequestEvent> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val hasLoaded: Boolean = false,
+)
+
+private fun ResidentUiState.withTimeline(
+    timelineState: RequestTimelineState,
+): ResidentUiState {
+    val ticketId = timelineState.ticketId ?: return this
+    val detail = requestDetails[ticketId] ?: return this
+    return copy(
+        requestDetails = requestDetails + (
+            ticketId to detail.copy(
+                timeline = timelineState.events.map(ResidentRequestEvent::toTimelineItem),
+                isTimelineLoading = timelineState.isLoading,
+                timelineError = timelineState.error,
+            )
+        ),
+    )
+}
+
+private fun ResidentRequestEvent.toTimelineItem() = ResidentTimelineItem(
+    id = id,
+    title = title,
+    detail = detail,
+    actorLabel = actorLabel,
+    timeLabel = timeLabel,
 )
 
 private fun ResidentReviewState.toUiState() = ResidentReviewUiState(

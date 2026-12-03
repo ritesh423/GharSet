@@ -21,6 +21,8 @@ interface TicketApi {
 
     suspend fun listTickets(): List<TicketResponse>
 
+    suspend fun listTicketEvents(ticketId: String): List<TicketEventResponse> = emptyList()
+
     suspend fun reviewTicket(
         ticketId: String,
         request: TicketReviewPayload,
@@ -253,6 +255,11 @@ class HttpTicketApi(
 
     override suspend fun listTickets(): List<TicketResponse> {
         val responseBody = execute(method = "GET", path = "/tickets")
+        return json.decodeFromString(responseBody)
+    }
+
+    override suspend fun listTicketEvents(ticketId: String): List<TicketEventResponse> {
+        val responseBody = execute(method = "GET", path = "/tickets/$ticketId/events")
         return json.decodeFromString(responseBody)
     }
 

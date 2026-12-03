@@ -28,6 +28,17 @@ data class ResidentRequestDetailUiState(
     val reviewDelivery: ReviewDeliveryUiState? = null,
     val review: ResidentReviewUiState,
     val issuePhotoUrl: String? = null,
+    val timeline: List<ResidentTimelineItem> = emptyList(),
+    val isTimelineLoading: Boolean = false,
+    val timelineError: String? = null,
+)
+
+data class ResidentTimelineItem(
+    val id: String,
+    val title: String,
+    val detail: String?,
+    val actorLabel: String,
+    val timeLabel: String,
 )
 
 data class RequestDeliveryUiState(

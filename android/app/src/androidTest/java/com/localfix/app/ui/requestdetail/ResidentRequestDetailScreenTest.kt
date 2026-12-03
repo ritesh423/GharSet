@@ -47,6 +47,40 @@ class ResidentRequestDetailScreenTest {
     }
 
     @Test
+    fun requestDetailShowsProgressWithActorAndTime() {
+        composeRule.setContent {
+            LocalFixTheme {
+                ResidentRequestDetailScreen(
+                    uiState = failedRequestState().copy(
+                        delivery = null,
+                        timeline = listOf(
+                            ResidentTimelineItem(
+                                id = "event-1",
+                                title = "Worker assigned",
+                                detail = "Assigned to Arun with soon priority.",
+                                actorLabel = "Property manager",
+                                timeLabel = "30 min ago",
+                            ),
+                        ),
+                    ),
+                    onBack = {},
+                    onReviewDecisionSelected = {},
+                    onRatingSelected = {},
+                    onFeedbackChanged = {},
+                    onSubmitReview = {},
+                    onRetryDelivery = {},
+                    onDiscardDelivery = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Worker assigned")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Property manager · 30 min ago").assertIsDisplayed()
+    }
+
+    @Test
     fun failedDeliveryCanBeRetriedOrDiscardedWithConfirmation() {
         var retried = false
         var discarded = false

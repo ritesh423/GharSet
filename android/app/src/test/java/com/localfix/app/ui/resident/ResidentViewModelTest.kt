@@ -60,6 +60,21 @@ class ResidentViewModelTest {
     }
 
     @Test
+    fun openingARequestLoadsItsProgressTimeline() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.openRequest("LF-1042")
+        advanceUntilIdle()
+
+        val timeline = viewModel.uiState.value.requestDetails.getValue("LF-1042").timeline
+        assertEquals(3, timeline.size)
+        assertEquals("Request reported", timeline.first().title)
+        assertEquals("Resident", timeline.first().actorLabel)
+        assertEquals("Repair started", timeline.last().title)
+        assertEquals("Maintenance worker", timeline.last().actorLabel)
+    }
+
+    @Test
     fun completedFilterKeepsOnlyCompletedRequests() = runTest {
         val viewModel = createViewModel()
 

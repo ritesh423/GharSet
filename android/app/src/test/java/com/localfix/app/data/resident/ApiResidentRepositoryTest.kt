@@ -13,6 +13,7 @@ import com.localfix.app.data.local.ResidentRequestStore
 import com.localfix.app.data.local.ResidentTicketEntity
 import com.localfix.app.data.remote.TicketApi
 import com.localfix.app.data.remote.TicketCreatePayload
+import com.localfix.app.data.remote.TicketEventResponse
 import com.localfix.app.data.remote.TicketReviewPayload
 import com.localfix.app.data.remote.TicketResponse
 import kotlinx.coroutines.flow.Flow
@@ -59,6 +60,42 @@ class ApiResidentRepositoryTest {
         assertEquals("Awaiting assignment", request.assignedWorker)
         assertEquals("Updated 5 min ago", request.updatedLabel)
         assertEquals(RequestSyncState.Ready, repository.requestSyncState.value)
+    }
+
+    @Test
+    fun requestEventsAreMappedForTheResidentTimeline() = runTest {
+        val ticketApi = FakeTicketApi(
+            events = listOf(
+                TicketEventResponse(
+                    id = "event-1",
+                    ticketId = "90000000-0000-0000-0000-000000000001",
+                    actorRole = "manager",
+                    action = "assign",
+                    fromStatus = "open",
+                    toStatus = "assigned",
+                    ticketVersion = 2,
+                    detail = "Assigned to Arun with soon priority.",
+                    createdAt = "2026-08-12T09:35:00Z",
+                ),
+            ),
+        )
+        val repository = ApiResidentRepository(
+            ticketApi,
+            FakeResidentRequestStore(),
+            FakeSyncScheduler(),
+            backgroundScope,
+            FakeReviewSyncScheduler(),
+            clock,
+        )
+
+        val event = repository.listRequestEvents(
+            "90000000-0000-0000-0000-000000000001",
+        ).single()
+
+        assertEquals("Worker assigned", event.title)
+        assertEquals("Property manager", event.actorLabel)
+        assertEquals("30 min ago", event.timeLabel)
+        assertEquals("Assigned to Arun with soon priority.", event.detail)
     }
 
     @Test
@@ -492,6 +529,7 @@ class ApiResidentRepositoryTest {
     private inner class FakeTicketApi(
         private val tickets: MutableList<TicketResponse> = mutableListOf(),
         var listFailure: Throwable? = null,
+        private val events: List<TicketEventResponse> = emptyList(),
     ) : TicketApi {
         var lastCreatePayload: TicketCreatePayload? = null
         var lastReviewPayload: TicketReviewPayload? = null
@@ -505,6 +543,8 @@ class ApiResidentRepositoryTest {
             listFailure?.let { throw it }
             return tickets
         }
+
+        override suspend fun listTicketEvents(ticketId: String): List<TicketEventResponse> = events
 
         override suspend fun reviewTicket(
             ticketId: String,

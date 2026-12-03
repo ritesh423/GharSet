@@ -36,7 +36,6 @@ class ApiManagerRepository(
     private val commandSyncScheduler: TicketCommandSyncScheduler,
     applicationScope: CoroutineScope,
     private val clock: Clock = Clock.systemUTC(),
-    private val onTicketsRefreshed: (List<TicketResponse>) -> Unit = {},
 ) : ManagerRepository {
     private val serverData = MutableStateFlow(emptyManagerData())
     private val mutableSyncState =
@@ -81,7 +80,6 @@ class ApiManagerRepository(
                     units = response.units.map(ManagerPropertyUnitResponse::toDomain),
                 )
             }
-            runCatching { onTicketsRefreshed(response.tickets) }
             hasLoaded = true
             mutableSyncState.value = ManagerSyncState.Ready
         }.onFailure {

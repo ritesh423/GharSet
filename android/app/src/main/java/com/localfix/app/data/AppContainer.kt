@@ -26,9 +26,6 @@ import com.localfix.app.data.local.MIGRATION_8_9
 import com.localfix.app.data.local.RoomResidentRequestStore
 import com.localfix.app.data.manager.ApiManagerRepository
 import com.localfix.app.data.manager.ManagerRepository
-import com.localfix.app.data.notifications.DefaultFirebaseInstallationProvider
-import com.localfix.app.data.notifications.PushRegistrationManager
-import com.localfix.app.data.notifications.SharedPreferencesPushRegistrationStore
 import com.localfix.app.data.remote.HttpTicketApi
 import com.localfix.app.data.remote.AuthSessionApi
 import com.localfix.app.data.resident.ApiResidentRepository
@@ -39,7 +36,6 @@ import com.localfix.app.data.resident.WorkManagerPendingRequestSyncScheduler
 import com.localfix.app.data.resident.ResidentRepository
 import com.localfix.app.data.worker.ApiWorkerRepository
 import com.localfix.app.data.worker.WorkerRepository
-import com.localfix.app.notifications.LocalTicketChangeNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,8 +49,6 @@ interface AppContainer {
     val authRepository: AuthRepository?
         get() = null
     val authSessionApi: AuthSessionApi?
-        get() = null
-    val pushRegistrationManager: PushRegistrationManager?
         get() = null
 }
 
@@ -80,10 +74,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val authRepository: AuthRepository? = runCatching {
         FirebaseAuthRepository()
     }.getOrNull()
-    private val localTicketChangeNotifier = LocalTicketChangeNotifier(
-        context.applicationContext,
-    ) { authRepository?.currentUser?.firebaseUid }
-
     private val ticketApi = HttpTicketApi(
         baseUrl = BuildConfig.API_BASE_URL.ifBlank {
             context.getString(R.string.api_base_url)
@@ -93,17 +83,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     )
     override val authSessionApi: AuthSessionApi?
         get() = ticketApi.takeIf { authRepository != null }
-    override val pushRegistrationManager = PushRegistrationManager(
-        api = ticketApi,
-        store = SharedPreferencesPushRegistrationStore(
-            context.getSharedPreferences(
-                "localfix_push_registration",
-                Context.MODE_PRIVATE,
-            ),
-        ),
-        firebaseInstallationProvider = DefaultFirebaseInstallationProvider(),
-        applicationScope = applicationScope,
-    )
     private val residentRequestStore = RoomResidentRequestStore(
         ticketDao = database.residentTicketDao(),
         pendingRequestDao = database.pendingResidentRequestDao(),
@@ -138,21 +117,18 @@ class DefaultAppContainer(context: Context) : AppContainer {
         pendingRequestSyncScheduler = pendingRequestSyncScheduler,
         pendingReviewSyncScheduler = pendingReviewSyncScheduler,
         applicationScope = applicationScope,
-        onTicketsRefreshed = localTicketChangeNotifier::onResidentTickets,
     )
     private val apiManagerRepository = ApiManagerRepository(
         ticketApi = ticketApi,
         commandStore = ticketCommandStore,
         commandSyncScheduler = ticketCommandSyncScheduler,
         applicationScope = applicationScope,
-        onTicketsRefreshed = localTicketChangeNotifier::onManagerTickets,
     )
     private val apiWorkerRepository = ApiWorkerRepository(
         ticketApi = ticketApi,
         commandStore = ticketCommandStore,
         commandSyncScheduler = ticketCommandSyncScheduler,
         applicationScope = applicationScope,
-        onTicketsRefreshed = localTicketChangeNotifier::onWorkerTickets,
     )
     val ticketCommandSyncer = TicketCommandSyncer(
         managerApi = ticketApi,

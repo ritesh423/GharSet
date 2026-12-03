@@ -31,7 +31,6 @@ class ApiResidentRepository(
     applicationScope: CoroutineScope,
     private val pendingReviewSyncScheduler: PendingReviewSyncScheduler,
     private val clock: Clock = Clock.systemUTC(),
-    private val onTicketsRefreshed: (List<TicketResponse>) -> Unit = {},
 ) : ResidentRepository {
     private val mutableRequestSyncState =
         MutableStateFlow<RequestSyncState>(RequestSyncState.InitialLoading)
@@ -70,7 +69,6 @@ class ApiResidentRepository(
                     tickets = tickets.map { it.toResidentTicketEntity() },
                     acknowledgedClientRequestIds = tickets.map { it.clientRequestId },
                 )
-                runCatching { onTicketsRefreshed(tickets) }
                 mutableRequestSyncState.value = RequestSyncState.Ready
             }
             .onFailure {

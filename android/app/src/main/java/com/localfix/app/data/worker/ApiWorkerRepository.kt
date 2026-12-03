@@ -30,7 +30,6 @@ class ApiWorkerRepository(
     private val commandSyncScheduler: TicketCommandSyncScheduler,
     applicationScope: CoroutineScope,
     private val clock: Clock = Clock.systemUTC(),
-    private val onTicketsRefreshed: (List<TicketResponse>) -> Unit = {},
 ) : WorkerRepository {
     private val serverData = MutableStateFlow(emptyWorkerData())
     private val mutableSyncState =
@@ -62,7 +61,6 @@ class ApiWorkerRepository(
                         )
                     })
                 }
-                runCatching { onTicketsRefreshed(tickets) }
                 hasLoaded = true
                 mutableSyncState.value = WorkerSyncState.Ready
             }

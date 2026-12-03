@@ -209,7 +209,7 @@ class HttpTicketApi(
     private val contentResolver: ContentResolver,
     private val authTokenProvider: AuthTokenProvider = AuthTokenProvider { null },
     private val json: Json = Json { ignoreUnknownKeys = true },
-) : TicketApi, ManagerTicketApi, WorkerTicketApi, PushRegistrationApi, AuthSessionApi {
+) : TicketApi, ManagerTicketApi, WorkerTicketApi, AuthSessionApi {
     private val baseUrl = baseUrl.trimEnd('/')
 
     override suspend fun createTicket(request: TicketCreatePayload): TicketResponse {
@@ -249,18 +249,6 @@ class HttpTicketApi(
         return json.decodeFromString<InviteRedemptionResponse>(responseBody)
             .membership
             .toDomain()
-    }
-
-    override suspend fun registerPushDevice(
-        role: String,
-        request: PushRegistrationPayload,
-    ): PushRegistrationResponse {
-        val responseBody = execute(
-            method = "POST",
-            path = "/devices/${role.lowercase()}",
-            requestBody = json.encodeToString(request),
-        )
-        return json.decodeFromString(responseBody)
     }
 
     override suspend fun listTickets(): List<TicketResponse> {

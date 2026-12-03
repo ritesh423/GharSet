@@ -1,7 +1,6 @@
 package com.localfix.app.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,7 +12,6 @@ import com.localfix.app.data.auth.AuthSession
 import com.localfix.app.data.auth.AuthenticatedUser
 import com.localfix.app.data.auth.WorkspaceMembership
 import com.localfix.app.data.model.ResidentAccount
-import com.localfix.app.data.notifications.PushRole
 import com.localfix.app.ui.auth.AuthStatus
 import com.localfix.app.ui.auth.AuthViewModel
 import com.localfix.app.ui.auth.CheckingSessionScreen
@@ -32,7 +30,6 @@ import com.localfix.app.ui.theme.LocalFixTheme
 @Composable
 fun LocalFixApp(
     appContainer: AppContainer,
-    onRequestNotificationPermission: () -> Unit = {},
 ) {
     LocalFixTheme {
         val authRepository = appContainer.authRepository
@@ -40,7 +37,6 @@ fun LocalFixApp(
         if (authRepository == null || authSessionApi == null) {
             DemoWorkspaceContent(
                 appContainer = appContainer,
-                onRequestNotificationPermission = onRequestNotificationPermission,
             )
         } else {
             val authViewModel: AuthViewModel = viewModel(
@@ -103,7 +99,6 @@ fun LocalFixApp(
                 AuthStatus.AUTHENTICATED -> AuthenticatedWorkspaceContent(
                     session = requireNotNull(authUiState.session),
                     appContainer = appContainer,
-                    onRequestNotificationPermission = onRequestNotificationPermission,
                     onSignOut = authViewModel::signOut,
                 )
             }
@@ -114,7 +109,6 @@ fun LocalFixApp(
 @Composable
 private fun DemoWorkspaceContent(
     appContainer: AppContainer,
-    onRequestNotificationPermission: () -> Unit,
 ) {
     var activeRoleName by rememberSaveable { mutableStateOf<String?>(null) }
     WorkspaceContent(
@@ -123,8 +117,6 @@ private fun DemoWorkspaceContent(
         appContainer = appContainer,
         onRoleSelected = { role ->
             activeRoleName = role.name
-            appContainer.pushRegistrationManager?.activate(PushRole.valueOf(role.name))
-            onRequestNotificationPermission()
         },
         onSwitchRole = { activeRoleName = null },
         session = null,
@@ -135,7 +127,6 @@ private fun DemoWorkspaceContent(
 private fun AuthenticatedWorkspaceContent(
     session: AuthSession,
     appContainer: AppContainer,
-    onRequestNotificationPermission: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     val availableRoles = session.memberships.mapNotNull { membership ->
@@ -158,13 +149,6 @@ private fun AuthenticatedWorkspaceContent(
     } else {
         selectedRoleName?.let { name ->
             availableRoles.find { role -> role.name == name }
-        }
-    }
-
-    LaunchedEffect(activeRole) {
-        activeRole?.let { role ->
-            appContainer.pushRegistrationManager?.activate(PushRole.valueOf(role.name))
-            onRequestNotificationPermission()
         }
     }
 

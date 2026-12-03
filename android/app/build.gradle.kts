@@ -80,8 +80,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.messaging)
-    implementation(libs.firebase.installations)
     implementation(libs.firebase.auth)
     implementation(libs.kotlinx.coroutines.play.services)
 

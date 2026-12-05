@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.localfix.app.data.AppContainer
+import com.localfix.app.data.model.TicketStatus
 import com.localfix.app.data.draft.InMemoryRequestDraftRepository
 import com.localfix.app.data.draft.RequestDraftRepository
 import com.localfix.app.data.manager.ManagerRepository
@@ -33,13 +34,13 @@ class LocalFixNavigationTest {
 
         composeRule.onNodeWithText("Choose your workspace").assertIsDisplayed()
         composeRule.onNodeWithText("Resident").performClick()
-        composeRule.onNodeWithText("Your home, taken care of.").assertIsDisplayed()
+        composeRule.onNodeWithText("Home repairs, handled.").assertIsDisplayed()
         composeRule.onNodeWithText("Leaking kitchen tap").performClick()
         composeRule.onNodeWithText("The tap keeps dripping even when fully closed.")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Morning · 8 AM–12 PM").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
-        composeRule.onNodeWithText("Your home, taken care of.").assertIsDisplayed()
+        composeRule.onNodeWithText("Home repairs, handled.").assertIsDisplayed()
         composeRule.onNodeWithText("Report an issue").performClick()
         composeRule.onNodeWithText("Describe the problem").assertIsDisplayed()
         composeRule.onNodeWithTag("request-category-plumbing").performClick()
@@ -58,7 +59,8 @@ class LocalFixNavigationTest {
         composeRule.onNodeWithText(
             "Water collects below the kitchen sink after using the tap.",
         ).assertIsDisplayed()
-        composeRule.onNodeWithText("Awaiting assignment").assertIsDisplayed()
+        composeRule.onNodeWithText("The property manager has received your request.")
+            .assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.onNodeWithTag("resident-nav-resident/requests").performClick()
@@ -75,8 +77,9 @@ class LocalFixNavigationTest {
 
     @Test
     fun residentCanReviewWorkerEvidenceAndConfirmTheRepair() {
+        val container = testAppContainer()
         composeRule.setContent {
-            LocalFixApp(testAppContainer())
+            LocalFixApp(container)
         }
 
         composeRule.onNodeWithText("Resident").performClick()
@@ -88,8 +91,13 @@ class LocalFixNavigationTest {
         composeRule.onNodeWithTag("request-detail").performScrollToIndex(5)
         composeRule.onNodeWithTag("resident-review-confirm").performClick()
         composeRule.onNodeWithTag("resident-rating-5").performClick()
-        composeRule.onNodeWithTag("resident-submit-review").performClick()
-
+        composeRule.onNodeWithTag("resident-submit-review").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            container.residentRepository.residentData.value.requests.any {
+                it.id == "LF-1018" && it.status == TicketStatus.COMPLETED
+            }
+        }
+        composeRule.onNodeWithTag("request-detail").performScrollToIndex(7)
         composeRule.onNodeWithText("Your review").assertIsDisplayed()
         composeRule.onNodeWithText("5 out of 5").assertIsDisplayed()
     }
@@ -106,6 +114,7 @@ class LocalFixNavigationTest {
         composeRule.onNodeWithText("Set final priority").assertIsDisplayed()
         composeRule.onNodeWithTag("manager-priority-soon").performClick()
         composeRule.onNodeWithText("Arun Kumar").performClick()
+        composeRule.onNodeWithTag("manager-assignment").performScrollToIndex(8)
         composeRule.onNodeWithTag("manager-assign-ticket").performClick()
 
         composeRule.onNodeWithText("Property queue").assertIsDisplayed()
@@ -127,9 +136,11 @@ class LocalFixNavigationTest {
         ).assertIsDisplayed()
         composeRule.onNodeWithTag("worker-start-job").performClick()
 
+        composeRule.onNodeWithTag("worker-job-detail").performScrollToIndex(3)
         composeRule.onNodeWithText("Work started").assertIsDisplayed()
+        composeRule.onNodeWithTag("worker-job-detail").performScrollToIndex(0)
         composeRule.onNodeWithText("In progress").assertIsDisplayed()
-        composeRule.onNodeWithTag("worker-job-detail").performScrollToIndex(6)
+        composeRule.onNodeWithTag("worker-job-detail").performScrollToIndex(5)
         composeRule.onNodeWithTag("worker-history").assertIsDisplayed()
     }
 

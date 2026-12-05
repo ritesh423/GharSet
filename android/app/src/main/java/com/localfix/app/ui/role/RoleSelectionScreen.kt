@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.localfix.app.ui.session.AppRole
@@ -47,7 +46,8 @@ fun RoleSelectionScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = LocalFixSpacing.extraLarge),
     ) {
         item {
@@ -92,39 +92,32 @@ private fun RoleSelectionHeader(propertyName: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(LocalFixSpacing.large),
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.secondaryContainer,
             shape = RoundedCornerShape(LocalFixRadius.medium),
         ) {
-            Text(
-                text = "LF",
-                modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                color = MaterialTheme.colorScheme.onSecondary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+            Icon(
+                imageVector = Icons.Outlined.HomeWork,
+                contentDescription = null,
+                modifier = Modifier.padding(11.dp),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
-            text = "LocalFix",
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineLarge,
+            text = "common.",
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleLarge,
         )
         Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
-            text = "$propertyName · Apartment operations",
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.74f),
-            style = MaterialTheme.typography.bodyLarge,
+            text = propertyName,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

@@ -13,11 +13,17 @@ internal val LocalFixTypography = Typography(
         fontSize = 30.sp,
         lineHeight = 36.sp,
     ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 27.sp,
+        lineHeight = 33.sp,
+    ),
     headlineSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 23.sp,
-        lineHeight = 29.sp,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,

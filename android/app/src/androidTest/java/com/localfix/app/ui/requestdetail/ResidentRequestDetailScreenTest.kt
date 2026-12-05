@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import com.localfix.app.ui.requests.RequestStatusTone
 import com.localfix.app.ui.theme.LocalFixTheme
 import org.junit.Assert.assertTrue
@@ -138,6 +139,7 @@ class ResidentRequestDetailScreenTest {
             }
         }
 
+        composeRule.onNodeWithTag("request-detail").performScrollToIndex(6)
         composeRule.onNodeWithText("Review waiting to send")
             .performScrollTo()
             .assertIsDisplayed()

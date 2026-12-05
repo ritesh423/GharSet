@@ -92,7 +92,7 @@ fun LocalFixApp(
                 )
                 AuthStatus.SESSION_ERROR -> WorkspaceAccessScreen(
                     message = authUiState.message
-                        ?: "LocalFix couldn't load your workspace.",
+                        ?: "We couldn't load your workspace.",
                     onRetry = authViewModel::refreshSession,
                     onSignOut = authViewModel::signOut,
                 )
@@ -134,7 +134,7 @@ private fun AuthenticatedWorkspaceContent(
     }.distinct()
     if (availableRoles.isEmpty()) {
         WorkspaceAccessScreen(
-            message = "This account does not have a supported LocalFix role.",
+            message = "This account does not have a supported workspace role.",
             onRetry = {},
             onSignOut = onSignOut,
         )
@@ -234,4 +234,4 @@ private fun AuthenticatedUser.readableName(): String = displayName
             part.replaceFirstChar { character -> character.uppercase() }
         }
         ?.takeIf(String::isNotEmpty)
-    ?: "LocalFix user"
+    ?: "Resident"

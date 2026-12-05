@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -70,7 +73,9 @@ fun SignInScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .imePadding(),
+            .statusBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
     ) {
         SignInHeader(isCreateAccount = isCreateAccount)
         Column(
@@ -183,7 +188,7 @@ fun SignInScreen(
                         .fillMaxWidth()
                         .testTag("sign-up-invite-code"),
                     enabled = !isBusy,
-                    label = { Text("LocalFix invite code") },
+                    label = { Text("Invite code") },
                     placeholder = { Text("LF- or LFW-XXXX-XXXX-XXXX") },
                     singleLine = true,
                     isError = uiState.inviteCodeError != null,
@@ -268,57 +273,45 @@ private fun SignInHeader(isCreateAccount: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
-            .padding(LocalFixSpacing.large),
+            .padding(
+                start = LocalFixSpacing.large,
+                end = LocalFixSpacing.large,
+                top = LocalFixSpacing.medium,
+                bottom = LocalFixSpacing.large,
+            ),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                color = MaterialTheme.colorScheme.secondary,
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = RoundedCornerShape(LocalFixRadius.medium),
             ) {
-                Text(
-                    text = "LF",
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                    color = MaterialTheme.colorScheme.onSecondary,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
+                Icon(
+                    imageVector = Icons.Outlined.Home,
+                    contentDescription = null,
+                    modifier = Modifier.padding(11.dp),
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
             Text(
-                text = "LocalFix",
-                color = MaterialTheme.colorScheme.onPrimary,
+                text = "common.",
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineSmall,
             )
         }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge))
+        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
         Text(
             text = if (isCreateAccount) {
-                "Join the right LocalFix workspace."
+                "Join your building's repair team."
             } else {
-                "Your building, one sign-in."
+                "A simpler way to care for home."
             },
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = if (isCreateAccount) {
-                "Your invite securely connects you to your home."
-            } else {
-                "Open the right workspace without choosing a role you don't have."
-            },
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.74f),
-            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
@@ -448,7 +441,7 @@ fun JoinWorkspaceScreen(
         Text("Join your workspace", style = MaterialTheme.typography.headlineSmall)
         Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
-            "Enter the invite code provided by your LocalFix manager.",
+            "Enter the invite code provided by your building manager.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
         )
@@ -458,7 +451,7 @@ fun JoinWorkspaceScreen(
             onValueChange = onInviteCodeChange,
             modifier = Modifier.fillMaxWidth().testTag("join-invite-code"),
             enabled = !isJoining,
-            label = { Text("LocalFix invite code") },
+            label = { Text("Invite code") },
             placeholder = { Text("LF- or LFW-XXXX-XXXX-XXXX") },
             isError = inviteCodeError != null,
             supportingText = inviteCodeError?.let { error -> { Text(error) } },
@@ -597,6 +590,6 @@ fun CheckingSessionScreen(modifier: Modifier = Modifier) {
     ) {
         CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
         Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-        Text("Opening your LocalFix workspace")
+        Text("Opening your workspace")
     }
 }

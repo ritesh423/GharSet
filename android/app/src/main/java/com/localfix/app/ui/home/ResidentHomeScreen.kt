@@ -3,6 +3,7 @@ package com.localfix.app.ui.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apartment
@@ -35,11 +37,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.localfix.app.ui.theme.LocalFixRadius
@@ -49,6 +54,7 @@ import com.localfix.app.ui.components.RequestLoadUiState
 import com.localfix.app.ui.components.RequestStatePanel
 import com.localfix.app.ui.components.RequestSyncNotice
 import com.localfix.app.ui.components.RequestStatusBadge
+import com.localfix.app.R
 
 @Composable
 fun ResidentHomeScreen(
@@ -57,16 +63,22 @@ fun ResidentHomeScreen(
     onRequestClick: (String) -> Unit,
     onCategoryClick: (ServiceCategoryType) -> Unit,
     onRetryRequests: () -> Unit,
+    onViewAllRequests: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val requestLoadState = uiState.requestLoadState
     val requestsUnavailable = requestLoadState is RequestLoadUiState.Loading ||
         requestLoadState is RequestLoadUiState.Failed
+    val showFirstRequestCard = !requestsUnavailable &&
+        uiState.activeRequest == null &&
+        uiState.activeRequestCount == 0 &&
+        uiState.awaitingConfirmationCount == 0
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = LocalFixSpacing.large),
     ) {
         item {
@@ -83,6 +95,15 @@ fun ResidentHomeScreen(
                     emptyTitle = "No requests yet",
                     emptyMessage = "Report an issue when something in your home needs attention.",
                     onRetry = onRetryRequests,
+                    modifier = Modifier.padding(
+                        horizontal = LocalFixSpacing.medium,
+                        vertical = LocalFixSpacing.large,
+                    ),
+                )
+            }
+        } else if (showFirstRequestCard) {
+            item {
+                FirstRequestCard(
                     modifier = Modifier.padding(
                         horizontal = LocalFixSpacing.medium,
                         vertical = LocalFixSpacing.large,
@@ -121,6 +142,7 @@ fun ResidentHomeScreen(
                 SectionHeader(
                     title = "Active request",
                     action = if (uiState.activeRequest != null) "View all" else null,
+                    onActionClick = onViewAllRequests,
                 )
             }
             uiState.activeRequest?.let { request ->
@@ -192,19 +214,13 @@ private fun ResidentHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(
                 start = LocalFixSpacing.large,
                 end = LocalFixSpacing.large,
                 top = LocalFixSpacing.medium,
-                bottom = LocalFixSpacing.extraLarge,
+                bottom = LocalFixSpacing.large,
             ),
     ) {
         Row(
@@ -212,13 +228,13 @@ private fun ResidentHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(LocalFixRadius.medium),
+                color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Apartment,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier
                         .padding(LocalFixSpacing.small)
                         .size(20.dp),
@@ -228,23 +244,23 @@ private fun ResidentHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = uiState.propertyName,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
                     text = uiState.unitLabel,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f),
+                color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Text(
                     text = uiState.residentName.take(1).uppercase(),
                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -252,25 +268,26 @@ private fun ResidentHeader(
 
         Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge))
         Text(
-            text = "Good morning, ${uiState.residentName}",
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.74f),
-            style = MaterialTheme.typography.bodyLarge,
+            text = "Hello, ${uiState.residentName}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
         Text(
-            text = "Your home, taken care of.",
-            color = MaterialTheme.colorScheme.onPrimary,
+            text = "Home repairs, handled.",
+            color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.headlineLarge,
         )
         Spacer(modifier = Modifier.height(LocalFixSpacing.large))
         Button(
             onClick = onReportIssue,
+            modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary,
             ),
             shape = RoundedCornerShape(LocalFixRadius.medium),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 13.dp),
+            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 16.dp),
         ) {
             Icon(
                 imageVector = Icons.Outlined.Add,
@@ -291,9 +308,9 @@ private fun StatusOverview(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(LocalFixRadius.large),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer),
     ) {
         Row(
             modifier = Modifier.padding(LocalFixSpacing.medium),
@@ -359,12 +376,13 @@ private fun SectionHeader(
     title: String,
     subtitle: String? = null,
     action: String? = null,
+    onActionClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = LocalFixSpacing.medium),
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -380,12 +398,10 @@ private fun SectionHeader(
                 )
             }
         }
-        action?.let {
-            Text(
-                text = it,
-                color = MaterialTheme.colorScheme.secondary,
-                style = MaterialTheme.typography.labelLarge,
-            )
+        if (action != null && onActionClick != null) {
+            TextButton(onClick = onActionClick) {
+                Text(action)
+            }
         }
     }
 }
@@ -422,16 +438,20 @@ private fun ActiveRequestCard(
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-            Text(
-                text = request.nextActionTitle,
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-            Text(
-                text = request.nextActionMessage,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (!request.nextActionTitle.equals(request.statusLabel, ignoreCase = true)) {
+                Text(
+                    text = request.nextActionTitle,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+            }
+            if (request.nextActionMessage.isNotBlank()) {
+                Text(
+                    text = request.nextActionMessage,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(LocalFixSpacing.small))
@@ -453,6 +473,39 @@ private fun ActiveRequestCard(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirstRequestCard(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(LocalFixRadius.large),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column {
+            Image(
+                painter = painterResource(R.drawable.repair_request_comic),
+                contentDescription = "Illustration of a resident reporting a repair on a phone",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
+                contentScale = ContentScale.Fit,
+            )
+            Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
+                Text(
+                    text = "No repairs underway",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+                Text(
+                    text = "When something needs attention, tell us what happened and follow the repair here.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }

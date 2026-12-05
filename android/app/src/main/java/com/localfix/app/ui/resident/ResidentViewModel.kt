@@ -397,9 +397,11 @@ class ResidentViewModel(
         }
     }
 
-    fun reportPhotoSelectionFailure() {
+    fun reportPhotoSelectionFailure(
+        message: String = "Couldn't keep access to that photo. Choose another one.",
+    ) {
         mutableCreateRequestState.update { state ->
-            state.copy(photoError = "Couldn't keep access to that photo. Choose another one.")
+            state.copy(photoError = message)
         }
     }
 
@@ -816,7 +818,7 @@ private val MaintenanceRequest.nextActionMessage: String
         RequestDeliveryState.PENDING ->
             "Your request is saved on this device and will send automatically when connected."
         RequestDeliveryState.FAILED ->
-            "Your details are still saved. Retry when LocalFix can reach the property team."
+            "Your details are still saved. Retry when the property team is reachable."
         RequestDeliveryState.SYNCED -> when (status) {
             TicketStatus.OPEN -> "The property manager has received your request."
             TicketStatus.ASSIGNED -> "$assignedWorker will handle your request."

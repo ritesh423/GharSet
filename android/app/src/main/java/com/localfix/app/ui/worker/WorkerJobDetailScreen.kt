@@ -401,7 +401,7 @@ private fun PendingCompletionCard() {
             Text("Completion saved", style = MaterialTheme.typography.titleMedium)
             Text(
                 text = "The photo and repair details are waiting for a connection. " +
-                    "LocalFix will send them automatically.",
+                    "They will be sent automatically.",
                 modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -734,52 +734,13 @@ private fun WorkerJobHeader(
     job: WorkerJobDetail,
     onBack: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
-            .statusBarsPadding()
-            .padding(
-                start = LocalFixSpacing.small,
-                end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.large,
-            ),
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = LocalFixSpacing.medium),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "${job.reference} · ${job.unitLabel}",
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            RequestStatusBadge(label = job.statusLabel, tone = job.statusTone)
-        }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = job.title,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-    }
+    com.localfix.app.ui.components.LocalFixTaskHeader(
+        title = job.title,
+        reference = "${job.reference} · ${job.unitLabel}",
+        onBack = onBack,
+        statusLabel = job.statusLabel,
+        statusTone = job.statusTone,
+    )
 }
 
 @Composable

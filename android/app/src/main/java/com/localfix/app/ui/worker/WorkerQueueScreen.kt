@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -51,6 +52,7 @@ fun WorkerQueueScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .testTag("worker-queue"),
     ) {
         item {
@@ -149,11 +151,15 @@ private fun WorkerMetrics(
         WorkerMetric(
             value = ready.toString(),
             label = "Ready to start",
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.weight(1f),
         )
         WorkerMetric(
             value = inProgress.toString(),
             label = "In progress",
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.weight(1f),
         )
     }
@@ -163,23 +169,24 @@ private fun WorkerMetrics(
 private fun WorkerMetric(
     value: String,
     label: String,
+    containerColor: androidx.compose.ui.graphics.Color,
+    contentColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
+        color = containerColor,
         shape = RoundedCornerShape(LocalFixRadius.medium),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
             Text(
                 text = value,
-                color = MaterialTheme.colorScheme.primary,
+                color = contentColor,
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
                 text = label,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = contentColor,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

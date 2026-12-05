@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,7 +60,8 @@ fun ResidentRequestsScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
     ) {
         item {
             LocalFixScreenHeader(
@@ -201,10 +203,12 @@ private fun RequestCard(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-                Text(
-                    text = request.nextActionTitle,
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                if (!request.nextActionTitle.equals(request.statusLabel, ignoreCase = true)) {
+                    Text(
+                        text = request.nextActionTitle,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
                 if (request.nextActionMessage.isNotEmpty()) {
                     Text(
                         text = request.nextActionMessage,

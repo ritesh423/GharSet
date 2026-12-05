@@ -137,6 +137,11 @@ fun ResidentNavigation(
                         navController.navigate(CREATE_REQUEST_ROUTE)
                     },
                     onRetryRequests = residentViewModel::refreshRequests,
+                    onViewAllRequests = {
+                        navController.navigate(ResidentDestination.REQUESTS.route) {
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable(ResidentDestination.REQUESTS.route) {

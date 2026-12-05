@@ -55,6 +55,7 @@ import com.localfix.app.data.model.AccessWindow
 import com.localfix.app.data.model.ServiceCategory
 import com.localfix.app.data.model.UrgencySuggestion
 import com.localfix.app.ui.components.persistPhotoAccess
+import com.localfix.app.ui.components.issuePhotoSelectionError
 import com.localfix.app.ui.components.releasePhotoAccess
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
@@ -72,7 +73,7 @@ fun CreateRequestScreen(
     onAccessWindowSelected: (AccessWindow) -> Unit,
     onPhotoSelected: (String) -> Unit,
     onPhotoRemoved: () -> Unit,
-    onPhotoSelectionFailed: () -> Unit,
+    onPhotoSelectionFailed: (String) -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSubmit: () -> Unit,
@@ -86,13 +87,16 @@ fun CreateRequestScreen(
     val photoPicker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) {
             val previousPhotoUri = uiState.draft.photoUri
-            if (persistPhotoAccess(context, uri)) {
+            val photoError = issuePhotoSelectionError(context, uri)
+            if (photoError != null) {
+                onPhotoSelectionFailed(photoError)
+            } else if (persistPhotoAccess(context, uri)) {
                 onPhotoSelected(uri.toString())
                 if (previousPhotoUri != null && previousPhotoUri != uri.toString()) {
                     releasePhotoAccess(context, previousPhotoUri)
                 }
             } else {
-                onPhotoSelectionFailed()
+                onPhotoSelectionFailed("Couldn't keep access to that photo. Choose another one.")
             }
         }
     }
@@ -101,6 +105,7 @@ fun CreateRequestScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .navigationBarsPadding()
             .testTag("create-request-list"),
         contentPadding = PaddingValues(bottom = LocalFixSpacing.large),
@@ -430,7 +435,7 @@ private fun PhotoEvidencePicker(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "Choose one photo from this device.",
+                    text = "Choose one photo from this device, up to 5 MB.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -505,58 +510,56 @@ private fun CreateRequestHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
+            .background(MaterialTheme.colorScheme.surface)
+            .statusBarsPadding(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Text(
+                text = "New request",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
             )
-            .statusBarsPadding()
-            .padding(
-                start = LocalFixSpacing.small,
+        }
+        Column(
+            modifier = Modifier.padding(
+                start = LocalFixSpacing.large,
                 end = LocalFixSpacing.large,
                 top = LocalFixSpacing.small,
                 bottom = LocalFixSpacing.large,
             ),
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onPrimary,
+        ) {
+            Text(
+                text = step.title,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+            Text(
+                text = step.supportingText,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+            Text(
+                text = "Step ${step.number} of ${CreateRequestStep.entries.size}",
+                color = MaterialTheme.colorScheme.secondary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(modifier = Modifier.height(LocalFixSpacing.small))
+            LinearProgressIndicator(
+                progress = { step.number.toFloat() / CreateRequestStep.entries.size },
+                modifier = Modifier.fillMaxWidth().testTag("request-step-progress"),
+                color = MaterialTheme.colorScheme.secondary,
+                trackColor = MaterialTheme.colorScheme.secondaryContainer,
             )
         }
-        Text(
-            text = "Step ${step.number} of ${CreateRequestStep.entries.size}",
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-        Text(
-            text = step.title,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-        Text(
-            text = step.supportingText,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.74f),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-        LinearProgressIndicator(
-            progress = { step.number.toFloat() / CreateRequestStep.entries.size },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = LocalFixSpacing.medium)
-                .testTag("request-step-progress"),
-            color = MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f),
-        )
     }
 }
 
@@ -569,7 +572,7 @@ private fun FormSection(
     Column(
         modifier = Modifier.padding(
             horizontal = LocalFixSpacing.medium,
-            vertical = LocalFixSpacing.large,
+            vertical = LocalFixSpacing.medium,
         ),
     ) {
         Text(

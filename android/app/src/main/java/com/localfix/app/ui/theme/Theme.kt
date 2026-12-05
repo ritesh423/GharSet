@@ -2,6 +2,7 @@ package com.localfix.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -9,21 +10,31 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
+)
 
 private val LightColorScheme = lightColorScheme(
     primary = Ink,
     onPrimary = Color.White,
     primaryContainer = InkLight,
     onPrimaryContainer = OnInkLight,
-    secondary = ServiceTeal,
+    secondary = RoseAccent,
     onSecondary = Color.White,
-    secondaryContainer = ServiceTealLight,
-    onSecondaryContainer = OnServiceTealLight,
+    secondaryContainer = RoseAccentLight,
+    onSecondaryContainer = OnInkLight,
     background = WarmCanvas,
     onBackground = Graphite,
     surface = Paper,
     onSurface = Graphite,
-    surfaceVariant = Color(0xFFE7ECE8),
+    surfaceVariant = Color(0xFFF4ECEF),
     onSurfaceVariant = MutedSlate,
     outline = Outline,
     outlineVariant = OutlineSoft,
@@ -35,20 +46,20 @@ private val LightColorScheme = lightColorScheme(
 private val DarkColorScheme = darkColorScheme(
     primary = DarkInk,
     onPrimary = OnDarkInk,
-    primaryContainer = Color(0xFF294B64),
-    onPrimaryContainer = Color(0xFFD4E8F7),
-    secondary = DarkTeal,
-    onSecondary = OnDarkTeal,
-    secondaryContainer = Color(0xFF155052),
-    onSecondaryContainer = Color(0xFFB8ECEA),
+    primaryContainer = Color(0xFF593346),
+    onPrimaryContainer = Color(0xFFF7DCE6),
+    secondary = DarkRoseAccent,
+    onSecondary = OnDarkInk,
+    secondaryContainer = Color(0xFF633048),
+    onSecondaryContainer = Color(0xFFF8E1E9),
     background = DarkCanvas,
-    onBackground = Color(0xFFE1E7E8),
+    onBackground = Color(0xFFF3E9ED),
     surface = DarkPaper,
-    onSurface = Color(0xFFE1E7E8),
+    onSurface = Color(0xFFF3E9ED),
     surfaceVariant = DarkSurface,
-    onSurfaceVariant = Color(0xFFBBC5C9),
+    onSurfaceVariant = Color(0xFFD5C8CF),
     outline = DarkOutline,
-    outlineVariant = Color(0xFF3E494E),
+    outlineVariant = Color(0xFF55434B),
     error = Color(0xFFFFB4AB),
     errorContainer = Color(0xFF8C1D22),
     onErrorContainer = Color(0xFFFFDAD7),
@@ -64,8 +75,8 @@ private val LightStatusColors = LocalFixStatusColors(
 )
 
 private val DarkStatusColors = LocalFixStatusColors(
-    activeContainer = Color(0xFF155052),
-    onActiveContainer = Color(0xFFB8ECEA),
+    activeContainer = Color(0xFF254B43),
+    onActiveContainer = Color(0xFFD8EEE6),
     attentionContainer = Color(0xFF5E3B08),
     onAttentionContainer = Color(0xFFFFDDB5),
     overdueContainer = Color(0xFF7A272A),
@@ -93,6 +104,7 @@ fun LocalFixTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = LocalFixTypography,
+            shapes = AppShapes,
             content = content,
         )
     }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +52,7 @@ fun ManagerResidentInviteScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
         Row(
@@ -217,7 +219,7 @@ private fun CreatedInvite(
     }
     Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
     Text(
-        text = "For security, LocalFix cannot show this code again after you leave this screen.",
+        text = "For security, this code cannot be shown again after you leave this screen.",
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )

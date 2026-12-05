@@ -13,10 +13,10 @@ object LocalFixSpacing {
 }
 
 object LocalFixRadius {
-    val small = 8.dp
-    val medium = 14.dp
-    val large = 20.dp
-    val extraLarge = 28.dp
+    val small = 10.dp
+    val medium = 16.dp
+    val large = 18.dp
+    val extraLarge = 24.dp
 }
 
 @Immutable

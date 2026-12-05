@@ -52,7 +52,8 @@ class ManagerQueueScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("4 active requests").assertIsDisplayed()
+        composeRule.onNodeWithText("Active requests").assertIsDisplayed()
+        composeRule.onNodeWithText("1 need assignment · 0 blocked").assertIsDisplayed()
         composeRule.onNodeWithText("Needs assignment 1").assertIsDisplayed()
         composeRule.onNodeWithText("Blocked 0").assertIsDisplayed()
         composeRule.onNodeWithText("Resident review 1").assertIsDisplayed()

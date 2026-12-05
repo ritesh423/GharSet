@@ -3,6 +3,7 @@ package com.localfix.app.ui.home
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import com.localfix.app.ui.components.RequestLoadUiState
 import com.localfix.app.ui.theme.LocalFixTheme
 import org.junit.Rule
@@ -51,5 +52,29 @@ class ResidentHomeScreenTest {
 
         composeRule.onNodeWithText("Loading your requests…").assertIsDisplayed()
         composeRule.onNodeWithText("What needs fixing?").assertIsDisplayed()
+    }
+
+    @Test
+    fun residentHomeUsesIllustrationOnlyWhenThereAreNoActiveRequests() {
+        composeRule.setContent {
+            LocalFixTheme {
+                ResidentHomeScreen(
+                    uiState = ResidentHomeUiState.sample.copy(
+                        activeRequest = null,
+                        activeRequestCount = 0,
+                        awaitingConfirmationCount = 0,
+                    ),
+                    onReportIssue = {},
+                    onRequestClick = {},
+                    onCategoryClick = {},
+                    onRetryRequests = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("No repairs underway").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(
+            "Illustration of a resident reporting a repair on a phone",
+        ).assertIsDisplayed()
     }
 }

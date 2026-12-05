@@ -81,6 +81,7 @@ fun ResidentRequestDetailScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .testTag("request-detail"),
     ) {
         item {
@@ -95,8 +96,9 @@ fun ResidentRequestDetailScreen(
                 )
             }
         }
-        item {
-            DetailSection(title = "What happens next") {
+        if (uiState.delivery == null) {
+            item {
+                DetailSection(title = "What happens next") {
                 Text(
                     text = uiState.nextActionTitle,
                     style = MaterialTheme.typography.titleMedium,
@@ -115,10 +117,28 @@ fun ResidentRequestDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
+                }
             }
         }
         item {
-            RequestProgressSection(uiState)
+            DetailSection(title = "Issue details") {
+                DetailRow(
+                    icon = Icons.Outlined.Build,
+                    label = "Service",
+                    value = uiState.categoryLabel,
+                )
+                Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+                Text(
+                    text = "Description",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
+                Text(
+                    text = uiState.description,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
         uiState.photoUri?.let { photoUri ->
             item {
@@ -190,25 +210,8 @@ fun ResidentRequestDetailScreen(
                 }
             }
         }
-        item {
-            DetailSection(title = "Issue details") {
-                DetailRow(
-                    icon = Icons.Outlined.Build,
-                    label = "Service",
-                    value = uiState.categoryLabel,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
-                Text(
-                    text = "Description",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-                Text(
-                    text = uiState.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+        if (uiState.delivery == null) {
+            item { RequestProgressSection(uiState) }
         }
         item {
             DetailSection(title = "Visit preferences") {
@@ -621,55 +624,13 @@ private fun DetailHeader(
     uiState: ResidentRequestDetailUiState,
     onBack: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
-            .statusBarsPadding()
-            .padding(
-                start = LocalFixSpacing.small,
-                end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.large,
-            ),
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = LocalFixSpacing.medium),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = uiState.id,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            RequestStatusBadge(
-                label = uiState.statusLabel,
-                tone = uiState.statusTone,
-            )
-        }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = uiState.title,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-    }
+    com.localfix.app.ui.components.LocalFixTaskHeader(
+        title = uiState.title,
+        reference = uiState.id,
+        onBack = onBack,
+        statusLabel = uiState.statusLabel,
+        statusTone = uiState.statusTone,
+    )
 }
 
 @Composable

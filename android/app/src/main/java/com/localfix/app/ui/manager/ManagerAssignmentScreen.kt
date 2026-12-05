@@ -63,6 +63,7 @@ fun ManagerAssignmentScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .testTag("manager-assignment"),
     ) {
         item { AssignmentHeader(ticket = ticket, onBack = onBack) }
@@ -109,6 +110,8 @@ fun ManagerAssignmentScreen(
             }
         }
         if (ticket.canBeAssigned) {
+            val matchingWorkers = uiState.workers.filter(ManagerWorkerItem::isRecommended)
+            val otherWorkers = uiState.workers.filterNot(ManagerWorkerItem::isRecommended)
             item {
                 Column(
                     modifier = Modifier.padding(
@@ -142,18 +145,60 @@ fun ManagerAssignmentScreen(
                 }
             }
             item {
-                Text(
-                    text = "Choose a worker",
+                Column(
                     modifier = Modifier.padding(
                         start = LocalFixSpacing.medium,
                         end = LocalFixSpacing.medium,
                         top = LocalFixSpacing.large,
                         bottom = LocalFixSpacing.small,
                     ),
-                    style = MaterialTheme.typography.titleMedium,
+                ) {
+                    Text("Choose a worker", style = MaterialTheme.typography.titleMedium)
+                    if (uiState.workers.isEmpty()) {
+                        Text(
+                            text = "No workers are available yet. Invite a worker from the property queue.",
+                            modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else if (matchingWorkers.isEmpty()) {
+                        Text(
+                            text = "No ${ticket.categoryLabel.lowercase()} specialist is available. " +
+                                "Choose another worker only if they can handle this issue.",
+                            modifier = Modifier.padding(top = LocalFixSpacing.extraSmall),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+            items(items = matchingWorkers, key = ManagerWorkerItem::id) { worker ->
+                WorkerChoice(
+                    worker = worker,
+                    selected = uiState.selectedWorkerId == worker.id,
+                    onClick = { onWorkerSelected(worker.id) },
+                    modifier = Modifier.padding(
+                        horizontal = LocalFixSpacing.medium,
+                        vertical = LocalFixSpacing.extraSmall,
+                    ),
                 )
             }
-            items(items = uiState.workers, key = ManagerWorkerItem::id) { worker ->
+            if (matchingWorkers.isNotEmpty() && otherWorkers.isNotEmpty()) {
+                item {
+                    Text(
+                        text = "Other workers",
+                        modifier = Modifier.padding(
+                            start = LocalFixSpacing.medium,
+                            end = LocalFixSpacing.medium,
+                            top = LocalFixSpacing.medium,
+                            bottom = LocalFixSpacing.extraSmall,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+            items(items = otherWorkers, key = ManagerWorkerItem::id) { worker ->
                 WorkerChoice(
                     worker = worker,
                     selected = uiState.selectedWorkerId == worker.id,
@@ -229,51 +274,13 @@ private fun AssignmentHeader(
     ticket: ManagerAssignmentTicket,
     onBack: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(
-                    bottomStart = LocalFixRadius.extraLarge,
-                    bottomEnd = LocalFixRadius.extraLarge,
-                ),
-            )
-            .statusBarsPadding()
-            .padding(
-                start = LocalFixSpacing.small,
-                end = LocalFixSpacing.large,
-                bottom = LocalFixSpacing.large,
-            ),
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onPrimary,
-            )
-        }
-        Text(
-            text = "${ticket.reference} · ${ticket.unitLabel}",
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.72f),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = ticket.title,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
-        Text(
-            text = ticket.statusLabel,
-            modifier = Modifier.padding(start = LocalFixSpacing.medium),
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.76f),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+    com.localfix.app.ui.components.LocalFixTaskHeader(
+        title = ticket.title,
+        reference = "${ticket.reference} · ${ticket.unitLabel}",
+        onBack = onBack,
+        statusLabel = ticket.statusLabel,
+        statusTone = com.localfix.app.ui.requests.RequestStatusTone.NEUTRAL,
+    )
 }
 
 @Composable

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -78,6 +80,7 @@ fun ManagerQueueScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
             .testTag("manager-queue"),
     ) {
         item {
@@ -88,55 +91,75 @@ fun ManagerQueueScreen(
             )
         }
         item {
-            Row(
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(LocalFixSpacing.medium),
-                verticalAlignment = Alignment.CenterVertically,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(LocalFixRadius.large),
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.padding(LocalFixSpacing.medium)) {
                     Text(
-                        text = "${uiState.summary.activeRequests} active requests",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "TODAY'S OVERVIEW",
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        style = MaterialTheme.typography.labelMedium,
                     )
-                    Text(
-                        text = "${uiState.summary.needsAssignment} need assignment · " +
-                            "${uiState.summary.blocked} blocked",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                Box {
-                    TextButton(
-                        onClick = { accessMenuExpanded = true },
-                        modifier = Modifier.testTag("manager-access-menu"),
-                    ) {
-                        Icon(Icons.Outlined.PersonAdd, contentDescription = null)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Manage access",
-                            modifier = Modifier.padding(start = LocalFixSpacing.extraSmall),
+                            text = uiState.summary.activeRequests.toString(),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MaterialTheme.typography.headlineLarge,
                         )
+                        Column(modifier = Modifier.padding(start = LocalFixSpacing.small)) {
+                            Text(
+                                text = "Active requests",
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = "${uiState.summary.needsAssignment} need assignment · " +
+                                    "${uiState.summary.blocked} blocked",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
-                    DropdownMenu(
-                        expanded = accessMenuExpanded,
-                        onDismissRequest = { accessMenuExpanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Invite a resident") },
-                            onClick = {
-                                accessMenuExpanded = false
-                                onInviteResident()
-                            },
-                            modifier = Modifier.testTag("manager-invite-resident"),
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Invite a worker") },
-                            onClick = {
-                                accessMenuExpanded = false
-                                onInviteWorker()
-                            },
-                            modifier = Modifier.testTag("manager-invite-worker"),
-                        )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(top = LocalFixSpacing.medium),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    Box(modifier = Modifier.align(Alignment.End)) {
+                        TextButton(
+                            onClick = { accessMenuExpanded = true },
+                            modifier = Modifier.testTag("manager-access-menu"),
+                        ) {
+                            Icon(Icons.Outlined.PersonAdd, contentDescription = null)
+                            Text(
+                                text = "Manage access",
+                                modifier = Modifier.padding(start = LocalFixSpacing.extraSmall),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = accessMenuExpanded,
+                            onDismissRequest = { accessMenuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Invite a resident") },
+                                onClick = {
+                                    accessMenuExpanded = false
+                                    onInviteResident()
+                                },
+                                modifier = Modifier.testTag("manager-invite-resident"),
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Invite a worker") },
+                                onClick = {
+                                    accessMenuExpanded = false
+                                    onInviteWorker()
+                                },
+                                modifier = Modifier.testTag("manager-invite-worker"),
+                            )
+                        }
                     }
                 }
             }

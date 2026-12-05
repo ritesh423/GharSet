@@ -348,7 +348,7 @@ class AuthViewModel(
                     it.copy(
                         status = AuthStatus.SESSION_ERROR,
                         password = "",
-                        message = "You're signed in, but LocalFix couldn't load your workspace.",
+                        message = "You're signed in, but we couldn't load your workspace.",
                     )
                 }
             }
@@ -395,7 +395,7 @@ class AuthViewModel(
 
     private fun validateInviteCode(inviteCode: String): String? =
         if (inviteCode.count(Char::isLetterOrDigit) < 8) {
-            "Enter the invite code from your LocalFix manager"
+            "Enter the invite code from your building manager"
         } else {
             null
         }

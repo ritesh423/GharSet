@@ -30,11 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.localfix.app.ui.components.GharSetWordmark
+import com.localfix.app.ui.components.GharSetHeaderLine
 import com.localfix.app.ui.session.AppRole
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
-import com.localfix.app.ui.theme.LocalScreenColors
 import com.localfix.app.ui.theme.LocalFixTheme
 
 @Composable
@@ -92,16 +91,9 @@ private fun RoleSelectionHeader(propertyName: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .padding(LocalFixSpacing.large),
     ) {
-        GharSetWordmark()
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = propertyName,
-            color = LocalScreenColors.current.mutedText,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        GharSetHeaderLine(label = propertyName)
     }
 }
 

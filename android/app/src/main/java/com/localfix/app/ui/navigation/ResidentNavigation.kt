@@ -48,6 +48,7 @@ fun ResidentNavigation(
     requestDraftRepository: RequestDraftRepository,
     account: ResidentAccount? = null,
     onSwitchRole: () -> Unit,
+    canSwitchWorkspace: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val residentViewModel: ResidentViewModel = viewModel(
@@ -174,6 +175,7 @@ fun ResidentNavigation(
                         )
                     } ?: uiState.profile,
                     onSwitchRole = onSwitchRole,
+                    canSwitchWorkspace = canSwitchWorkspace,
                 )
             }
             composable(CREATE_REQUEST_ROUTE) {

@@ -197,6 +197,7 @@ private fun WorkspaceContent(
         AppRole.RESIDENT -> ResidentNavigation(
             repository = appContainer.residentRepository,
             requestDraftRepository = appContainer.requestDraftRepository,
+            canSwitchWorkspace = availableRoles.size > 1,
             account = session?.let { authenticatedSession ->
                 ResidentAccount(
                     name = authenticatedSession.user.readableName(),

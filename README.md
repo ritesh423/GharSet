@@ -2,7 +2,9 @@
 
 GharSet is an Android app for reporting and tracking maintenance problems in apartment buildings. The repository and internal package still use the original LocalFix name.
 
-**Download:** [GharSet v0.1.0 Android APK](releases/GharSet-v0.1.0-debug.apk) (Android 8.0 or newer, debug-signed pilot build). The APK is configured for the project's shared demo backend. Sign-in and request tracking require that backend to be available.
+**Download:** [GharSet v0.1.1 Android APK](releases/GharSet-v0.1.1-debug.apk) (Android 8.0 or newer, debug-signed pilot build). The APK is configured for the project's shared demo backend. Sign-in and request tracking require that backend to be available.
+
+<img src="assets/screenshots/gharset-sign-in.png" width="240" alt="GharSet sign-in screen with the updated logo and illustration">
 
 I started this project because of a problem I have seen in my own apartment. Most maintenance complaints are shared through phone calls, chat messages, or in-person conversations. It becomes difficult to know who is handling an issue, whether any progress has been made, or if the complaint was forgotten completely.
 

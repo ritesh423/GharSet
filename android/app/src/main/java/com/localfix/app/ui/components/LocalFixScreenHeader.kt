@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.localfix.app.ui.requests.RequestStatusTone
 import com.localfix.app.ui.theme.LocalFixSpacing
 import com.localfix.app.ui.theme.LocalScreenColors
@@ -42,11 +44,20 @@ fun LocalFixScreenHeader(
                 bottom = LocalFixSpacing.medium,
             ),
         ) {
-            Text(
-                text = eyebrow,
-                color = MaterialTheme.colorScheme.secondary,
-                style = MaterialTheme.typography.labelMedium,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.small),
+            ) {
+                GharSetWordmark(width = 100.dp)
+                Text(
+                    text = eyebrow,
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(modifier = Modifier.height(LocalFixSpacing.small))
             Text(
                 text = title,

@@ -5,15 +5,15 @@
     android:viewportWidth="256"
     android:viewportHeight="256">
     <path
-        android:fillColor="#18332F"
+        android:fillColor="#913C5B"
         android:pathData="M56,0 L200,0 C230.9,0 256,25.1 256,56 L256,200 C256,230.9 230.9,256 200,256 L56,256 C25.1,256 0,230.9 0,200 L0,56 C0,25.1 25.1,0 56,0 Z" />
     <group
-        android:translateX="23"
-        android:translateY="23"
-        android:scaleX="0.82"
-        android:scaleY="0.82">
+        android:translateX="24"
+        android:translateY="33"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
         <path
-            android:fillColor="#F7F3EA"
+            android:fillColor="#FAF8F7"
             android:pathData="M55,44 H151 V144 L171,164 L207,128 L235,156 L171,220 L115,164 V80 H87 V200 H55 Z" />
     </group>
 </vector>

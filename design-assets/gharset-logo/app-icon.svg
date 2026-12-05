@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
   <title id="title">GharSet app icon</title>
-  <rect x="0" y="0" width="256" height="256" rx="56" fill="#18332F"/>
-  <path transform="translate(23 23) scale(0.82)" fill="#F7F3EA" d="M55 44H151V144L171 164L207 128L235 156L171 220L115 164V80H87V200H55Z"/>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#913C5B"/>
+  <path transform="translate(24 33) scale(0.72)" fill="#FAF8F7" d="M55 44H151V144L171 164L207 128L235 156L171 220L115 164V80H87V200H55Z"/>
 </svg>

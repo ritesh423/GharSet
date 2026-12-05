@@ -1,6 +1,7 @@
 package com.localfix.app.ui.auth
 
 import android.provider.Settings
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,11 +18,37 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.localfix.app.R
 
 @Composable
 internal fun SignInIllustration(modifier: Modifier = Modifier) {
+    AuthIllustration(
+        imageRes = R.drawable.sign_in_portrait_cat,
+        width = 240.dp,
+        height = 176.dp,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun SignUpIllustration(modifier: Modifier = Modifier) {
+    AuthIllustration(
+        imageRes = R.drawable.sign_up_portrait_cat,
+        width = 228.dp,
+        height = 152.dp,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun AuthIllustration(
+    @DrawableRes imageRes: Int,
+    width: Dp,
+    height: Dp,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val motionEnabled = remember(context) {
         Settings.Global.getFloat(
@@ -30,7 +57,7 @@ internal fun SignInIllustration(modifier: Modifier = Modifier) {
             1f,
         ) > 0f
     }
-    val transition = rememberInfiniteTransition(label = "sign-in portrait")
+    val transition = rememberInfiniteTransition(label = "auth portrait")
     val rise by transition.animateFloat(
         initialValue = 0f,
         targetValue = if (motionEnabled) -4f else 0f,
@@ -42,11 +69,11 @@ internal fun SignInIllustration(modifier: Modifier = Modifier) {
     )
 
     Image(
-        painter = painterResource(R.drawable.sign_in_portrait_cat),
+        painter = painterResource(imageRes),
         contentDescription = null,
         contentScale = ContentScale.Fit,
         modifier = modifier
-            .size(width = 240.dp, height = 176.dp)
+            .size(width = width, height = height)
             .graphicsLayer { translationY = rise.dp.toPx() },
     )
 }

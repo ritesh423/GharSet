@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import com.localfix.app.ui.components.GharSetWordmark
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
-import com.localfix.app.ui.theme.LocalScreenColors
 
 @Composable
 fun SignInScreen(
@@ -288,17 +287,13 @@ private fun SignInHeader(isCreateAccount: Boolean) {
                 SignInIllustration()
             }
         } else {
-            Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                SignUpIllustration()
+            }
         }
-        Text(
-            text = if (isCreateAccount) {
-                "Join your building's repair team."
-            } else {
-                "A simpler way to care for home."
-            },
-            color = LocalScreenColors.current.mutedText,
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 

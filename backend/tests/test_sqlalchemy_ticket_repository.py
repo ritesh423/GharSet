@@ -87,6 +87,23 @@ class SqlAlchemyTicketRepositoryTest(unittest.TestCase):
 
         self.assertEqual(queued, 0)
 
+    def test_ticket_history_respects_foreign_key_order(self) -> None:
+        engine = create_database_engine(self.database_url)
+        service = TicketService(
+            SqlAlchemyTicketRepository(create_session_factory(engine)),
+        )
+        try:
+            service.create_ticket(
+                self.ticket_command(), DEMO_RESIDENT_CONTEXT
+            )
+            with engine.connect() as connection:
+                history_count = connection.scalar(
+                    text("SELECT COUNT(*) FROM ticket_events"),
+                )
+            self.assertEqual(history_count, 1)
+        finally:
+            engine.dispose()
+
     def test_issue_photo_reference_survives_repository_recreation(self) -> None:
         engine = create_database_engine(self.database_url)
         evidence = InMemoryEvidenceStorage()

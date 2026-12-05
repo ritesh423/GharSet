@@ -38,9 +38,10 @@ class SqlAlchemyTicketRepository:
                 return _record_to_domain(existing), False
 
             record = _record_from_domain(ticket)
-            session.add(record)
-            session.add(_event_record_from_domain(event))
             try:
+                session.add(record)
+                session.flush()
+                session.add(_event_record_from_domain(event))
                 session.commit()
             except IntegrityError:
                 session.rollback()

@@ -9,6 +9,7 @@ from app.domain.properties import Property, PropertyUnit
 from app.repositories.memberships import InMemoryMembershipRepository
 from app.repositories.properties import InMemoryPropertyRepository
 from app.repositories.resident_invites import InMemoryResidentInviteRepository
+from app.repositories.sqlalchemy_properties import SqlAlchemyPropertyRepository
 from app.repositories.sqlalchemy_resident_invites import (
     SqlAlchemyResidentInviteRepository,
 )
@@ -122,7 +123,7 @@ class SqlAlchemyResidentInviteRepositoryTest(unittest.TestCase):
         engine = create_database_engine("sqlite+pysqlite:///:memory:")
         Base.metadata.create_all(engine)
         session_factory = create_session_factory(engine)
-        properties = InMemoryPropertyRepository()
+        properties = SqlAlchemyPropertyRepository(session_factory)
         properties.save_property(Property(PROPERTY_ID, "Lakeview Residency"))
         properties.save_unit(
             PropertyUnit(

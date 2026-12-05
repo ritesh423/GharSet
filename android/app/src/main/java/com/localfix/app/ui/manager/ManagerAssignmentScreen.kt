@@ -1,7 +1,6 @@
 package com.localfix.app.ui.manager
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +61,6 @@ fun ManagerAssignmentScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .testTag("manager-assignment"),
     ) {
@@ -410,7 +408,6 @@ private fun MissingManagerTicket(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .padding(LocalFixSpacing.medium),
     ) {

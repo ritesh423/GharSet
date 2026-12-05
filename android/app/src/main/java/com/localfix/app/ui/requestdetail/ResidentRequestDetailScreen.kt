@@ -80,7 +80,6 @@ fun ResidentRequestDetailScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .testTag("request-detail"),
     ) {
@@ -708,7 +707,6 @@ private fun MissingRequestScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .padding(LocalFixSpacing.medium),
     ) {

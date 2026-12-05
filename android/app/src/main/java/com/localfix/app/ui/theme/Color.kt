@@ -33,3 +33,13 @@ internal val DarkTeal = Color(0xFF9ED5C6)
 internal val OnDarkTeal = Color(0xFF143F37)
 internal val DarkRoseAccent = Color(0xFFF3A6C0)
 internal val DarkOutline = Color(0xFFB0A1A8)
+
+// A quiet color wash behind the whole workspace; working surfaces stay solid.
+internal val ScreenSky = Color(0xFFD9EAF3)
+internal val ScreenLavender = Color(0xFFEDE9F0)
+internal val ScreenBlush = Color(0xFFF7EAED)
+internal val ScreenRose = Color(0xFFEDDAE3)
+internal val DarkScreenSky = Color(0xFF273844)
+internal val DarkScreenLavender = Color(0xFF342F3C)
+internal val DarkScreenBlush = Color(0xFF3D2E3A)
+internal val DarkScreenRose = Color(0xFF342934)

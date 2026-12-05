@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
+import com.localfix.app.ui.theme.LocalScreenColors
 import com.localfix.app.ui.theme.LocalFixTheme
 import com.localfix.app.ui.components.RequestLoadUiState
 import com.localfix.app.ui.components.RequestStatePanel
@@ -77,7 +78,6 @@ fun ResidentHomeScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = LocalFixSpacing.large),
     ) {
@@ -214,7 +214,6 @@ private fun ResidentHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(
                 start = LocalFixSpacing.large,
@@ -249,7 +248,7 @@ private fun ResidentHeader(
                 )
                 Text(
                     text = uiState.unitLabel,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = LocalScreenColors.current.mutedText,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -269,7 +268,7 @@ private fun ResidentHeader(
         Spacer(modifier = Modifier.height(LocalFixSpacing.extraLarge))
         Text(
             text = "Hello, ${uiState.residentName}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = LocalScreenColors.current.mutedText,
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
@@ -308,9 +307,10 @@ private fun StatusOverview(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(LocalFixRadius.large),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(LocalFixSpacing.medium),

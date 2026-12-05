@@ -2,6 +2,7 @@ package com.localfix.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -85,6 +86,32 @@ private val DarkStatusColors = LocalFixStatusColors(
 
 private val LocalStatusColors = staticCompositionLocalOf { LightStatusColors }
 
+internal data class LocalFixScreenColors(
+    val sky: Color,
+    val lavender: Color,
+    val blush: Color,
+    val rose: Color,
+    val mutedText: Color,
+)
+
+private val LightScreenColors = LocalFixScreenColors(
+    sky = ScreenSky,
+    lavender = ScreenLavender,
+    blush = ScreenBlush,
+    rose = ScreenRose,
+    mutedText = Color(0xFF493A43),
+)
+
+private val DarkScreenColors = LocalFixScreenColors(
+    sky = DarkScreenSky,
+    lavender = DarkScreenLavender,
+    blush = DarkScreenBlush,
+    rose = DarkScreenRose,
+    mutedText = Color(0xFFF3E9ED),
+)
+
+internal val LocalScreenColors = staticCompositionLocalOf { LightScreenColors }
+
 object LocalFixTheme {
     val statusColors: LocalFixStatusColors
         @Composable
@@ -99,13 +126,21 @@ fun LocalFixTheme(
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val statusColors = if (darkTheme) DarkStatusColors else LightStatusColors
+    val screenColors = if (darkTheme) DarkScreenColors else LightScreenColors
 
-    CompositionLocalProvider(LocalStatusColors provides statusColors) {
+    CompositionLocalProvider(
+        LocalStatusColors provides statusColors,
+        LocalScreenColors provides screenColors,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = LocalFixTypography,
             shapes = AppShapes,
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(
+                LocalContentColor provides colorScheme.onBackground,
+                content = content,
+            )
+        }
     }
 }

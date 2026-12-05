@@ -59,6 +59,7 @@ import com.localfix.app.ui.components.issuePhotoSelectionError
 import com.localfix.app.ui.components.releasePhotoAccess
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
+import com.localfix.app.ui.theme.LocalScreenColors
 import com.localfix.app.ui.theme.LocalFixTheme
 
 @Composable
@@ -104,7 +105,6 @@ fun CreateRequestScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .testTag("create-request-list"),
@@ -510,7 +510,6 @@ private fun CreateRequestHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -523,7 +522,7 @@ private fun CreateRequestHeader(
             }
             Text(
                 text = "New request",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalScreenColors.current.mutedText,
                 style = MaterialTheme.typography.labelLarge,
             )
         }
@@ -543,7 +542,7 @@ private fun CreateRequestHeader(
             Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
             Text(
                 text = step.supportingText,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalScreenColors.current.mutedText,
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(modifier = Modifier.height(LocalFixSpacing.medium))

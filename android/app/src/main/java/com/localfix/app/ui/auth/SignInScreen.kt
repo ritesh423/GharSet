@@ -1,9 +1,8 @@
 package com.localfix.app.ui.auth
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -45,8 +43,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.localfix.app.ui.components.GharSetWordmark
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
+import com.localfix.app.ui.theme.LocalScreenColors
 
 @Composable
 fun SignInScreen(
@@ -72,7 +72,6 @@ fun SignInScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -273,44 +272,31 @@ private fun SignInHeader(isCreateAccount: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
             .padding(
                 start = LocalFixSpacing.large,
                 end = LocalFixSpacing.large,
                 top = LocalFixSpacing.medium,
-                bottom = LocalFixSpacing.large,
+                bottom = LocalFixSpacing.small,
             ),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(LocalFixSpacing.medium),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = RoundedCornerShape(LocalFixRadius.medium),
+        GharSetWordmark()
+        if (!isCreateAccount) {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Home,
-                    contentDescription = null,
-                    modifier = Modifier.padding(11.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
+                SignInIllustration()
             }
-            Text(
-                text = "common.",
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.headlineSmall,
-            )
+        } else {
+            Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
         }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.medium))
         Text(
             text = if (isCreateAccount) {
                 "Join your building's repair team."
             } else {
                 "A simpler way to care for home."
             },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = LocalScreenColors.current.mutedText,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -358,7 +344,6 @@ fun PasswordResetScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .imePadding()
             .padding(LocalFixSpacing.large),
         verticalArrangement = Arrangement.Center,
@@ -433,7 +418,6 @@ fun JoinWorkspaceScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .imePadding()
             .padding(LocalFixSpacing.large),
         verticalArrangement = Arrangement.Center,
@@ -507,7 +491,6 @@ private fun OnboardingActionScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .padding(LocalFixSpacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -553,7 +536,6 @@ fun WorkspaceAccessScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .padding(LocalFixSpacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -583,8 +565,7 @@ fun WorkspaceAccessScreen(
 fun CheckingSessionScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

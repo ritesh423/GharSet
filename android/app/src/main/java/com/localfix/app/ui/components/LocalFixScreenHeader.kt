@@ -1,6 +1,5 @@
 package com.localfix.app.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.localfix.app.ui.requests.RequestStatusTone
 import com.localfix.app.ui.theme.LocalFixSpacing
+import com.localfix.app.ui.theme.LocalScreenColors
 
 @Composable
 fun LocalFixScreenHeader(
@@ -32,7 +32,6 @@ fun LocalFixScreenHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding(),
     ) {
         Column(
@@ -57,7 +56,7 @@ fun LocalFixScreenHeader(
             Spacer(modifier = Modifier.height(LocalFixSpacing.extraSmall))
             Text(
                 text = subtitle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalScreenColors.current.mutedText,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -77,7 +76,6 @@ fun LocalFixTaskHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding(),
     ) {
         Row(
@@ -95,7 +93,7 @@ fun LocalFixTaskHeader(
             Text(
                 text = reference,
                 modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = LocalScreenColors.current.mutedText,
                 style = MaterialTheme.typography.labelMedium,
             )
             if (statusLabel != null && statusTone != null) {

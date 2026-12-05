@@ -1,12 +1,14 @@
-# LocalFix
+# GharSet
 
-LocalFix is an Android app for reporting and tracking maintenance problems in apartment buildings. It comes from a real problem I faced, and I could not find a simple local app built around this exact workflow.
+GharSet is an Android app for reporting and tracking maintenance problems in apartment buildings. The repository and internal package still use the original LocalFix name.
+
+**Download:** [GharSet v0.1.0 Android APK](releases/GharSet-v0.1.0-debug.apk) (Android 8.0 or newer, debug-signed pilot build). The APK is configured for the project's shared demo backend. Sign-in and request tracking require that backend to be available.
 
 I started this project because of a problem I have seen in my own apartment. Most maintenance complaints are shared through phone calls, chat messages, or in-person conversations. It becomes difficult to know who is handling an issue, whether any progress has been made, or if the complaint was forgotten completely.
 
 My first goal is to use LocalFix in my apartment and improve it from feedback by actual residents and maintenance workers. I plan to share an APK directly, not publish it in an app store.
 
-> **Current status:** The resident → manager → worker flow works in the Android app and FastAPI backend. The shared demo backend is running on Render with a Neon database.
+> **Current status:** The resident → manager → worker flow works in the Android app and FastAPI backend. The shared demo backend is configured on Render with a Neon database; check its availability before inviting people to install the APK.
 
 ## Resident experience
 

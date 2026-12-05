@@ -1,10 +1,13 @@
 package com.localfix.app.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.localfix.app.data.AppContainer
@@ -26,81 +29,84 @@ import com.localfix.app.ui.navigation.WorkerNavigation
 import com.localfix.app.ui.role.RoleSelectionScreen
 import com.localfix.app.ui.session.AppRole
 import com.localfix.app.ui.theme.LocalFixTheme
+import com.localfix.app.ui.theme.localFixScreenGradient
 
 @Composable
 fun LocalFixApp(
     appContainer: AppContainer,
 ) {
     LocalFixTheme {
-        val authRepository = appContainer.authRepository
-        val authSessionApi = appContainer.authSessionApi
-        if (authRepository == null || authSessionApi == null) {
-            DemoWorkspaceContent(
-                appContainer = appContainer,
-            )
-        } else {
-            val authViewModel: AuthViewModel = viewModel(
-                factory = AuthViewModel.factory(authRepository, authSessionApi),
-            )
-            val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
-            when (authUiState.status) {
-                AuthStatus.CHECKING_SESSION -> CheckingSessionScreen()
-                AuthStatus.SIGNED_OUT,
-                AuthStatus.SIGNING_IN,
-                AuthStatus.SIGNING_UP,
-                -> SignInScreen(
-                    uiState = authUiState,
-                    onEmailChange = authViewModel::updateEmail,
-                    onPasswordChange = authViewModel::updatePassword,
-                    onConfirmPasswordChange = authViewModel::updateConfirmPassword,
-                    onInviteCodeChange = authViewModel::updateInviteCode,
-                    onSignIn = authViewModel::signIn,
-                    onCreateAccount = authViewModel::createAccount,
-                    onShowSignIn = authViewModel::showSignIn,
-                    onShowCreateAccount = authViewModel::showCreateAccount,
-                    onForgotPassword = authViewModel::showPasswordReset,
-                )
-                AuthStatus.RESET_PASSWORD,
-                AuthStatus.SENDING_PASSWORD_RESET,
-                -> PasswordResetScreen(
-                    email = authUiState.email,
-                    emailError = authUiState.emailError,
-                    message = authUiState.message,
-                    isSending = authUiState.status == AuthStatus.SENDING_PASSWORD_RESET,
-                    onEmailChange = authViewModel::updateEmail,
-                    onSendReset = authViewModel::sendPasswordReset,
-                    onBackToSignIn = authViewModel::returnToSignIn,
-                )
-                AuthStatus.VERIFY_EMAIL -> VerifyEmailScreen(
-                    email = authUiState.email,
-                    message = authUiState.message,
-                    onCheckVerification = authViewModel::confirmEmailVerified,
-                    onResendVerification = authViewModel::resendEmailVerification,
-                    isResending = authUiState.isResendingVerification,
-                    onSignOut = authViewModel::signOut,
-                )
-                AuthStatus.NO_WORKSPACE,
-                AuthStatus.JOINING_WORKSPACE,
-                -> JoinWorkspaceScreen(
-                    inviteCode = authUiState.inviteCode,
-                    inviteCodeError = authUiState.inviteCodeError,
-                    message = authUiState.message,
-                    isJoining = authUiState.status == AuthStatus.JOINING_WORKSPACE,
-                    onInviteCodeChange = authViewModel::updateInviteCode,
-                    onJoin = authViewModel::joinWorkspace,
-                    onSignOut = authViewModel::signOut,
-                )
-                AuthStatus.SESSION_ERROR -> WorkspaceAccessScreen(
-                    message = authUiState.message
-                        ?: "We couldn't load your workspace.",
-                    onRetry = authViewModel::refreshSession,
-                    onSignOut = authViewModel::signOut,
-                )
-                AuthStatus.AUTHENTICATED -> AuthenticatedWorkspaceContent(
-                    session = requireNotNull(authUiState.session),
+        Box(modifier = Modifier.fillMaxSize().localFixScreenGradient()) {
+            val authRepository = appContainer.authRepository
+            val authSessionApi = appContainer.authSessionApi
+            if (authRepository == null || authSessionApi == null) {
+                DemoWorkspaceContent(
                     appContainer = appContainer,
-                    onSignOut = authViewModel::signOut,
                 )
+            } else {
+                val authViewModel: AuthViewModel = viewModel(
+                    factory = AuthViewModel.factory(authRepository, authSessionApi),
+                )
+                val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
+                when (authUiState.status) {
+                    AuthStatus.CHECKING_SESSION -> CheckingSessionScreen()
+                    AuthStatus.SIGNED_OUT,
+                    AuthStatus.SIGNING_IN,
+                    AuthStatus.SIGNING_UP,
+                    -> SignInScreen(
+                        uiState = authUiState,
+                        onEmailChange = authViewModel::updateEmail,
+                        onPasswordChange = authViewModel::updatePassword,
+                        onConfirmPasswordChange = authViewModel::updateConfirmPassword,
+                        onInviteCodeChange = authViewModel::updateInviteCode,
+                        onSignIn = authViewModel::signIn,
+                        onCreateAccount = authViewModel::createAccount,
+                        onShowSignIn = authViewModel::showSignIn,
+                        onShowCreateAccount = authViewModel::showCreateAccount,
+                        onForgotPassword = authViewModel::showPasswordReset,
+                    )
+                    AuthStatus.RESET_PASSWORD,
+                    AuthStatus.SENDING_PASSWORD_RESET,
+                    -> PasswordResetScreen(
+                        email = authUiState.email,
+                        emailError = authUiState.emailError,
+                        message = authUiState.message,
+                        isSending = authUiState.status == AuthStatus.SENDING_PASSWORD_RESET,
+                        onEmailChange = authViewModel::updateEmail,
+                        onSendReset = authViewModel::sendPasswordReset,
+                        onBackToSignIn = authViewModel::returnToSignIn,
+                    )
+                    AuthStatus.VERIFY_EMAIL -> VerifyEmailScreen(
+                        email = authUiState.email,
+                        message = authUiState.message,
+                        onCheckVerification = authViewModel::confirmEmailVerified,
+                        onResendVerification = authViewModel::resendEmailVerification,
+                        isResending = authUiState.isResendingVerification,
+                        onSignOut = authViewModel::signOut,
+                    )
+                    AuthStatus.NO_WORKSPACE,
+                    AuthStatus.JOINING_WORKSPACE,
+                    -> JoinWorkspaceScreen(
+                        inviteCode = authUiState.inviteCode,
+                        inviteCodeError = authUiState.inviteCodeError,
+                        message = authUiState.message,
+                        isJoining = authUiState.status == AuthStatus.JOINING_WORKSPACE,
+                        onInviteCodeChange = authViewModel::updateInviteCode,
+                        onJoin = authViewModel::joinWorkspace,
+                        onSignOut = authViewModel::signOut,
+                    )
+                    AuthStatus.SESSION_ERROR -> WorkspaceAccessScreen(
+                        message = authUiState.message
+                            ?: "We couldn't load your workspace.",
+                        onRetry = authViewModel::refreshSession,
+                        onSignOut = authViewModel::signOut,
+                    )
+                    AuthStatus.AUTHENTICATED -> AuthenticatedWorkspaceContent(
+                        session = requireNotNull(authUiState.session),
+                        appContainer = appContainer,
+                        onSignOut = authViewModel::signOut,
+                    )
+                }
             }
         }
     }

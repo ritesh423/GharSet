@@ -1,7 +1,6 @@
 package com.localfix.app.ui.role
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,9 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.localfix.app.ui.components.GharSetWordmark
 import com.localfix.app.ui.session.AppRole
 import com.localfix.app.ui.theme.LocalFixRadius
 import com.localfix.app.ui.theme.LocalFixSpacing
+import com.localfix.app.ui.theme.LocalScreenColors
 import com.localfix.app.ui.theme.LocalFixTheme
 
 @Composable
@@ -46,7 +47,6 @@ fun RoleSelectionScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding(),
         contentPadding = PaddingValues(bottom = LocalFixSpacing.extraLarge),
     ) {
@@ -92,31 +92,14 @@ private fun RoleSelectionHeader(propertyName: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(LocalFixSpacing.large),
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = RoundedCornerShape(LocalFixRadius.medium),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.HomeWork,
-                contentDescription = null,
-                modifier = Modifier.padding(11.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
-        Spacer(modifier = Modifier.height(LocalFixSpacing.small))
-        Text(
-            text = "common.",
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleLarge,
-        )
+        GharSetWordmark()
         Spacer(modifier = Modifier.height(LocalFixSpacing.small))
         Text(
             text = propertyName,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = LocalScreenColors.current.mutedText,
             style = MaterialTheme.typography.bodyMedium,
         )
     }

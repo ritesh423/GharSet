@@ -171,7 +171,7 @@ class ApiWorkerRepository(
 
     private companion object {
         const val CONNECTION_ERROR =
-            "We couldn't reach LocalFix. Check your connection and try again."
+            "We couldn't reach GharSet. Check your connection and try again."
 
         fun emptyWorkerData() = WorkerData(
             workerName = "Arun Kumar",

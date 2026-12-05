@@ -161,7 +161,7 @@ class ApiResidentRepository(
 
     private companion object {
         const val CONNECTION_ERROR =
-            "We couldn't reach LocalFix. Check your connection and try again."
+            "We couldn't reach GharSet. Check your connection and try again."
 
         fun emptyResidentData() = ResidentData(
             account = ResidentAccount(
@@ -266,7 +266,7 @@ private fun String.toActorLabel(): String = when (this) {
     "resident" -> "Resident"
     "manager" -> "Property manager"
     "worker" -> "Maintenance worker"
-    "system" -> "LocalFix"
+    "system" -> "GharSet"
     else -> replace('_', ' ').replaceFirstChar(Char::uppercase)
 }
 

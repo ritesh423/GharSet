@@ -110,6 +110,7 @@ class ApiResidentRepositoryTest {
             backgroundScope,
             FakeReviewSyncScheduler(),
             clock,
+            currentUserUid = { "resident-firebase-uid" },
         )
 
         val requestId = repository.createRequest(
@@ -127,6 +128,7 @@ class ApiResidentRepositoryTest {
         assertEquals("50000000-0000-0000-0000-000000000004", requestId)
         assertEquals(null, ticketApi.lastCreatePayload)
         assertEquals(listOf(requestId), scheduler.scheduledIds)
+        assertEquals(listOf("resident-firebase-uid"), scheduler.ownerUids)
         assertEquals("Kitchen tap is leaking", repository.residentData.value.requests.single().title)
         assertEquals(
             RequestDeliveryState.PENDING,
@@ -511,9 +513,11 @@ class ApiResidentRepositoryTest {
     private class FakeSyncScheduler : PendingRequestSyncScheduler {
         val scheduledIds = mutableListOf<String>()
         val replacedIds = mutableListOf<String>()
+        val ownerUids = mutableListOf<String?>()
 
-        override fun schedule(clientRequestId: String, replaceExisting: Boolean) {
+        override fun schedule(clientRequestId: String, replaceExisting: Boolean, ownerUid: String?) {
             scheduledIds += clientRequestId
+            ownerUids += ownerUid
             if (replaceExisting) replacedIds += clientRequestId
         }
     }
@@ -521,7 +525,7 @@ class ApiResidentRepositoryTest {
     private class FakeReviewSyncScheduler : PendingReviewSyncScheduler {
         val replacedIds = mutableListOf<String>()
 
-        override fun schedule(ticketId: String, replaceExisting: Boolean) {
+        override fun schedule(ticketId: String, replaceExisting: Boolean, ownerUid: String?) {
             if (replaceExisting) replacedIds += ticketId
         }
     }

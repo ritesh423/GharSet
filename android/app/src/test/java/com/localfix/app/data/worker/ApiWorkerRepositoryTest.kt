@@ -161,6 +161,7 @@ class ApiWorkerRepositoryTest {
             ticketId: String,
             commandType: TicketCommandType,
             replaceExisting: Boolean,
+            ownerUid: String?,
         ) {
             ticketIds += ticketId
             commandTypes += commandType

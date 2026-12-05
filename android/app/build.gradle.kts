@@ -10,18 +10,22 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+val isReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
 val hostedApiBaseUrl = providers.gradleProperty("localfixApiBaseUrl")
     .orNull
     ?.trim()
     .orEmpty()
 require(hostedApiBaseUrl.isEmpty() || (
-    hostedApiBaseUrl.startsWith("https://") &&
+    (hostedApiBaseUrl.startsWith("https://") ||
+        (!isReleaseBuild && hostedApiBaseUrl.startsWith("http://10.0.2.2:"))) &&
         '"' !in hostedApiBaseUrl &&
         '\\' !in hostedApiBaseUrl
 )) {
-    "localfixApiBaseUrl must be an HTTPS URL."
+    "localfixApiBaseUrl must be HTTPS, except for the Android emulator's local debug backend."
 }
-if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }) {
+if (isReleaseBuild) {
     require(hostedApiBaseUrl.isNotEmpty()) {
         "A shareable release APK needs -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com."
     }

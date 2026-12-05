@@ -12,7 +12,12 @@ import com.localfix.app.data.model.TicketCommandType
 import java.util.concurrent.TimeUnit
 
 fun interface TicketCommandSyncScheduler {
-    fun schedule(ticketId: String, commandType: TicketCommandType, replaceExisting: Boolean)
+    fun schedule(
+        ticketId: String,
+        commandType: TicketCommandType,
+        replaceExisting: Boolean,
+        ownerUid: String?,
+    )
 }
 
 class WorkManagerTicketCommandSyncScheduler(context: Context) : TicketCommandSyncScheduler {
@@ -22,12 +27,14 @@ class WorkManagerTicketCommandSyncScheduler(context: Context) : TicketCommandSyn
         ticketId: String,
         commandType: TicketCommandType,
         replaceExisting: Boolean,
+        ownerUid: String?,
     ) {
         val request = OneTimeWorkRequestBuilder<TicketCommandSyncWorker>()
             .setInputData(
                 workDataOf(
                     TICKET_ID_KEY to ticketId,
                     COMMAND_TYPE_KEY to commandType.name,
+                    OWNER_UID_KEY to ownerUid,
                 ),
             )
             .setConstraints(
@@ -45,6 +52,7 @@ class WorkManagerTicketCommandSyncScheduler(context: Context) : TicketCommandSyn
     companion object {
         const val TICKET_ID_KEY = "ticket_id"
         const val COMMAND_TYPE_KEY = "command_type"
+        const val OWNER_UID_KEY = "owner_uid"
         private const val UNIQUE_WORK_PREFIX = "sync-ticket-command-"
     }
 }

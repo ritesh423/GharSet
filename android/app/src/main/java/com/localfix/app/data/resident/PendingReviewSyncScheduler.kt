@@ -11,7 +11,7 @@ import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 
 fun interface PendingReviewSyncScheduler {
-    fun schedule(ticketId: String, replaceExisting: Boolean)
+    fun schedule(ticketId: String, replaceExisting: Boolean, ownerUid: String?)
 }
 
 class WorkManagerPendingReviewSyncScheduler(
@@ -19,9 +19,9 @@ class WorkManagerPendingReviewSyncScheduler(
 ) : PendingReviewSyncScheduler {
     private val workManager = WorkManager.getInstance(context)
 
-    override fun schedule(ticketId: String, replaceExisting: Boolean) {
+    override fun schedule(ticketId: String, replaceExisting: Boolean, ownerUid: String?) {
         val request = OneTimeWorkRequestBuilder<PendingReviewSyncWorker>()
-            .setInputData(workDataOf(TICKET_ID_KEY to ticketId))
+            .setInputData(workDataOf(TICKET_ID_KEY to ticketId, OWNER_UID_KEY to ownerUid))
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -38,6 +38,7 @@ class WorkManagerPendingReviewSyncScheduler(
 
     companion object {
         const val TICKET_ID_KEY = "ticket_id"
+        const val OWNER_UID_KEY = "owner_uid"
         private const val UNIQUE_WORK_PREFIX = "sync-resident-review-"
     }
 }

@@ -139,6 +139,7 @@ class ApiManagerRepositoryTest {
             ticketId: String,
             commandType: TicketCommandType,
             replaceExisting: Boolean,
+            ownerUid: String?,
         ) {
             ticketIds += ticketId
         }

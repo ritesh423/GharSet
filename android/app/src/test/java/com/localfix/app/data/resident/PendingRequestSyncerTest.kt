@@ -10,6 +10,7 @@ import com.localfix.app.data.model.ServiceCategory
 import com.localfix.app.data.model.UrgencySuggestion
 import com.localfix.app.data.remote.TicketApi
 import com.localfix.app.data.remote.TicketApiException
+import com.localfix.app.data.remote.SelectedPhotoUnavailableException
 import com.localfix.app.data.remote.TicketCreatePayload
 import com.localfix.app.data.remote.TicketResponse
 import com.localfix.app.data.remote.TicketReviewPayload
@@ -73,6 +74,31 @@ class PendingRequestSyncerTest {
     }
 
     @Test
+    fun wrongWorkspaceExplainsWhichAccountCanRetry() = runTest {
+        val store = FakeResidentRequestStore(pendingRequest())
+        val result = PendingRequestSyncer(
+            FakeTicketApi(createFailure = TicketApiException(403, "forbidden")),
+            store,
+        ).sync(CLIENT_REQUEST_ID)
+
+        assertEquals(PendingRequestSyncResult.FAILURE, result)
+        assertTrue(store.getPendingRequest(CLIENT_REQUEST_ID)?.failureMessage?.contains("resident") == true)
+    }
+
+    @Test
+    fun repeatedConnectionFailuresBecomeManuallyRetryable() = runTest {
+        val store = FakeResidentRequestStore(pendingRequest())
+        val result = PendingRequestSyncer(
+            FakeTicketApi(createFailure = IOException("offline")),
+            store,
+        ).sync(CLIENT_REQUEST_ID, attemptCount = 6)
+
+        assertEquals(PendingRequestSyncResult.FAILURE, result)
+        assertEquals(RequestDeliveryState.FAILED, store.getPendingRequest(CLIENT_REQUEST_ID)?.deliveryState)
+        assertTrue(store.getPendingRequest(CLIENT_REQUEST_ID)?.failureMessage?.contains("connection") == true)
+    }
+
+    @Test
     fun photoUploadFailureKeepsTheRequestPendingForRetry() = runTest {
         val store = FakeResidentRequestStore(pendingRequest())
         val api = FakeTicketApi(uploadFailure = IOException("offline"))
@@ -82,6 +108,41 @@ class PendingRequestSyncerTest {
         assertEquals(PendingRequestSyncResult.RETRY, result)
         assertEquals(RequestDeliveryState.PENDING, store.getPendingRequest(CLIENT_REQUEST_ID)?.deliveryState)
         assertTrue(store.tickets.value.isEmpty())
+    }
+
+    @Test
+    fun photoRetryLimitStillShowsTheCreatedTicket() = runTest {
+        val store = FakeResidentRequestStore(pendingRequest())
+        val api = FakeTicketApi(uploadFailure = IOException("photo upload offline"))
+
+        val result = PendingRequestSyncer(api, store).sync(CLIENT_REQUEST_ID, attemptCount = 6)
+
+        assertEquals(PendingRequestSyncResult.SUCCESS, result)
+        assertNull(store.getPendingRequest(CLIENT_REQUEST_ID))
+        assertEquals(false, store.tickets.value.single().hasIssuePhoto)
+    }
+
+    @Test
+    fun rejectedPhotoDoesNotHideTheSuccessfullyCreatedRequest() = runTest {
+        val store = FakeResidentRequestStore(pendingRequest())
+        val api = FakeTicketApi(uploadFailure = TicketApiException(400, "photo too large"))
+
+        val result = PendingRequestSyncer(api, store).sync(CLIENT_REQUEST_ID)
+
+        assertEquals(PendingRequestSyncResult.SUCCESS, result)
+        assertNull(store.getPendingRequest(CLIENT_REQUEST_ID))
+        assertEquals(false, store.tickets.value.single().hasIssuePhoto)
+    }
+
+    @Test
+    fun inaccessiblePhotoDoesNotHideTheSuccessfullyCreatedRequest() = runTest {
+        val store = FakeResidentRequestStore(pendingRequest())
+        val api = FakeTicketApi(uploadFailure = SelectedPhotoUnavailableException())
+
+        val result = PendingRequestSyncer(api, store).sync(CLIENT_REQUEST_ID)
+
+        assertEquals(PendingRequestSyncResult.SUCCESS, result)
+        assertNull(store.getPendingRequest(CLIENT_REQUEST_ID))
     }
 
     private fun pendingRequest() = PendingResidentRequestEntity(

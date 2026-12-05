@@ -14,6 +14,10 @@ class PendingReviewSyncWorker(
             WorkManagerPendingReviewSyncScheduler.TICKET_ID_KEY,
         ) ?: return Result.failure()
         val application = applicationContext as LocalFixApplication
+        val ownerUid = inputData.getString(WorkManagerPendingReviewSyncScheduler.OWNER_UID_KEY)
+        if (ownerUid != null && application.appContainer.authRepository?.currentUser?.firebaseUid != ownerUid) {
+            return Result.retry()
+        }
         return when (application.appContainer.pendingReviewSyncer.sync(ticketId)) {
             PendingRequestSyncResult.SUCCESS -> Result.success()
             PendingRequestSyncResult.RETRY -> Result.retry()

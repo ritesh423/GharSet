@@ -3,6 +3,7 @@ package com.localfix.app.data
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.room.Room
 import com.localfix.app.data.auth.AuthRepository
 import com.localfix.app.data.auth.AuthTokenProvider
@@ -39,7 +40,6 @@ import com.localfix.app.data.worker.WorkerRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 
 interface AppContainer {
     val residentRepository: ResidentRepository
@@ -105,6 +105,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
                 )
             }
         },
+        onDiagnostic = { message ->
+            if (BuildConfig.DEBUG) Log.i("LocalFixSync", message)
+        },
     )
     val pendingReviewSyncer = PendingReviewSyncer(
         ticketApi = ticketApi,
@@ -117,18 +120,21 @@ class DefaultAppContainer(context: Context) : AppContainer {
         pendingRequestSyncScheduler = pendingRequestSyncScheduler,
         pendingReviewSyncScheduler = pendingReviewSyncScheduler,
         applicationScope = applicationScope,
+        currentUserUid = { authRepository?.currentUser?.firebaseUid },
     )
     private val apiManagerRepository = ApiManagerRepository(
         ticketApi = ticketApi,
         commandStore = ticketCommandStore,
         commandSyncScheduler = ticketCommandSyncScheduler,
         applicationScope = applicationScope,
+        currentUserUid = { authRepository?.currentUser?.firebaseUid },
     )
     private val apiWorkerRepository = ApiWorkerRepository(
         ticketApi = ticketApi,
         commandStore = ticketCommandStore,
         commandSyncScheduler = ticketCommandSyncScheduler,
         applicationScope = applicationScope,
+        currentUserUid = { authRepository?.currentUser?.firebaseUid },
     )
     val ticketCommandSyncer = TicketCommandSyncer(
         managerApi = ticketApi,
@@ -152,24 +158,4 @@ class DefaultAppContainer(context: Context) : AppContainer {
     override val requestDraftRepository: RequestDraftRepository =
         RoomRequestDraftRepository(database.requestDraftDao())
 
-    init {
-        applicationScope.launch {
-            residentRequestStore.getRetryableRequestIds().forEach { clientRequestId ->
-                pendingRequestSyncScheduler.schedule(
-                    clientRequestId,
-                    replaceExisting = false,
-                )
-            }
-            residentRequestStore.getRetryableReviewIds().forEach { ticketId ->
-                pendingReviewSyncScheduler.schedule(ticketId, replaceExisting = false)
-            }
-            ticketCommandStore.getRetryableCommands().forEach { command ->
-                ticketCommandSyncScheduler.schedule(
-                    command.ticketId,
-                    command.commandType,
-                    replaceExisting = false,
-                )
-            }
-        }
-    }
 }

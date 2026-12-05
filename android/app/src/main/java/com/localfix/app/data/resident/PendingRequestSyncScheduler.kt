@@ -11,7 +11,7 @@ import androidx.work.workDataOf
 import java.util.concurrent.TimeUnit
 
 fun interface PendingRequestSyncScheduler {
-    fun schedule(clientRequestId: String, replaceExisting: Boolean)
+    fun schedule(clientRequestId: String, replaceExisting: Boolean, ownerUid: String?)
 }
 
 class WorkManagerPendingRequestSyncScheduler(
@@ -19,9 +19,12 @@ class WorkManagerPendingRequestSyncScheduler(
 ) : PendingRequestSyncScheduler {
     private val workManager = WorkManager.getInstance(context)
 
-    override fun schedule(clientRequestId: String, replaceExisting: Boolean) {
+    override fun schedule(clientRequestId: String, replaceExisting: Boolean, ownerUid: String?) {
         val request = OneTimeWorkRequestBuilder<PendingRequestSyncWorker>()
-            .setInputData(workDataOf(CLIENT_REQUEST_ID_KEY to clientRequestId))
+            .setInputData(workDataOf(
+                CLIENT_REQUEST_ID_KEY to clientRequestId,
+                OWNER_UID_KEY to ownerUid,
+            ))
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -42,6 +45,7 @@ class WorkManagerPendingRequestSyncScheduler(
 
     companion object {
         const val CLIENT_REQUEST_ID_KEY = "client_request_id"
+        const val OWNER_UID_KEY = "owner_uid"
         private const val UNIQUE_WORK_PREFIX = "sync-resident-request-"
     }
 }

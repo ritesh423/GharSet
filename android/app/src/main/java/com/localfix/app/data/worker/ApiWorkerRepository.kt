@@ -30,6 +30,7 @@ class ApiWorkerRepository(
     private val commandSyncScheduler: TicketCommandSyncScheduler,
     applicationScope: CoroutineScope,
     private val clock: Clock = Clock.systemUTC(),
+    private val currentUserUid: () -> String? = { null },
 ) : WorkerRepository {
     private val serverData = MutableStateFlow(emptyWorkerData())
     private val mutableSyncState =
@@ -95,6 +96,7 @@ class ApiWorkerRepository(
                 ticketId,
                 TicketCommandType.START,
                 replaceExisting = true,
+                ownerUid = currentUserUid(),
             )
         }.onFailure {
             commandStore.markFailed(
@@ -150,6 +152,7 @@ class ApiWorkerRepository(
                 ticketId,
                 TicketCommandType.COMPLETE,
                 replaceExisting = true,
+                ownerUid = currentUserUid(),
             )
         }.onFailure {
             commandStore.markFailed(

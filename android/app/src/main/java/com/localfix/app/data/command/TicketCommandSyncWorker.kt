@@ -20,6 +20,10 @@ class TicketCommandSyncWorker(
             ?.let { runCatching { TicketCommandType.valueOf(it) }.getOrNull() }
             ?: return Result.failure()
         val application = applicationContext as LocalFixApplication
+        val ownerUid = inputData.getString(WorkManagerTicketCommandSyncScheduler.OWNER_UID_KEY)
+        if (ownerUid != null && application.appContainer.authRepository?.currentUser?.firebaseUid != ownerUid) {
+            return Result.retry()
+        }
         return when (application.appContainer.ticketCommandSyncer.sync(ticketId, commandType)) {
             PendingRequestSyncResult.SUCCESS -> Result.success()
             PendingRequestSyncResult.RETRY -> Result.retry()

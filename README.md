@@ -6,7 +6,7 @@ I started this project because of a problem I have seen in my own apartment. Mos
 
 My first goal is to use LocalFix in my apartment and improve it from feedback by actual residents and maintenance workers. I plan to share an APK directly, not publish it in an app store.
 
-> **Current status:** The resident → manager → worker flow works in the Android app and FastAPI backend. The repository is prepared for free-tier hosting, but the shared server still needs to be set up.
+> **Current status:** The resident → manager → worker flow works in the Android app and FastAPI backend. The shared demo backend is running on Render with a Neon database.
 
 ## Resident experience
 
@@ -86,7 +86,7 @@ The API runs at `http://127.0.0.1:8000`; interactive API documentation is availa
 2. Start an Android emulator running API 26 or newer.
 3. Run the `app` configuration.
 
-The debug build reaches the local backend from the emulator at `http://10.0.2.2:8000`. This is a developer demo, not the shared APK setup. If you build with your own Firebase project, put its `google-services.json` in `android/app/`; Git ignores this file.
+The normal debug build connects to the shared demo backend on Render, so resident, manager, and worker accounts see the same database. To test against a Python server on your computer instead, run `./gradlew :app:assembleDebug -PlocalfixApiBaseUrl=http://10.0.2.2:8000`; that server uses its own database unless you configure it to use Neon. If you build with your own Firebase project, put its `google-services.json` in `android/app/`; Git ignores this file.
 
 ## Share the APK with your apartment
 
@@ -95,7 +95,7 @@ One shared backend is needed: the APK does **not** run Python or the database on
 1. Create a **free Neon PostgreSQL** project and keep its direct connection string private.
 2. In Firebase Authentication, enable Email/Password, create the first manager account, and copy that user's **UID**. Keep your service-account JSON outside Git.
 3. Connect the repo to Render and create a Blueprint from `render.yaml`. Add `DATABASE_URL`, `LOCALFIX_FIREBASE_CREDENTIALS_JSON`, `LOCALFIX_BOOTSTRAP_MANAGER_UID`, your property name, and comma-separated apartment labels as Render environment values. If you fork the project, also change `LOCALFIX_FIREBASE_PROJECT_ID` in `render.yaml` to your Firebase project ID.
-4. When `/health/ready` works on Render, put your Firebase `google-services.json` in `android/app/` and build from `android/` with `./gradlew :app:assembleDebug -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com`. Share the resulting `android/app/build/outputs/apk/debug/app-debug.apk` directly. Without the URL option, the debug APK targets the local emulator backend.
+4. When `/health/ready` works on Render, put your Firebase `google-services.json` in `android/app/` and build from `android/` with `./gradlew :app:assembleDebug -PlocalfixApiBaseUrl=https://YOUR-SERVICE.onrender.com`. Share the resulting `android/app/build/outputs/apk/debug/app-debug.apk` directly. The URL option makes the target explicit for a shared APK.
 5. Sign in as manager, create resident and worker invites, and share those codes with the right people. They do not need Python, Neon, or Render accounts.
 
 The APK needs internet to talk to the shared server. Render's free service sleeps when idle, so its first request may take about a minute. Photos use the database's free storage allowance. Back up data you care about; this is a personal pilot, not a service with uptime guarantees.

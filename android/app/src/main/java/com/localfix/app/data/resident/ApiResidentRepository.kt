@@ -32,6 +32,7 @@ class ApiResidentRepository(
     applicationScope: CoroutineScope,
     private val pendingReviewSyncScheduler: PendingReviewSyncScheduler,
     private val clock: Clock = Clock.systemUTC(),
+    private val currentUserUid: () -> String? = { null },
 ) : ResidentRepository {
     private val mutableRequestSyncState =
         MutableStateFlow<RequestSyncState>(RequestSyncState.InitialLoading)
@@ -82,7 +83,11 @@ class ApiResidentRepository(
 
     override suspend fun createRequest(request: NewMaintenanceRequest): String {
         residentRequestStore.queueRequest(request.toPendingEntity(clock))
-        pendingRequestSyncScheduler.schedule(request.clientRequestId, replaceExisting = false)
+        pendingRequestSyncScheduler.schedule(
+            request.clientRequestId,
+            replaceExisting = false,
+            ownerUid = currentUserUid(),
+        )
         return request.clientRequestId
     }
 
@@ -98,7 +103,11 @@ class ApiResidentRepository(
         }
         residentRequestStore.markRequestPending(clientRequestId)
         runCatching {
-            pendingRequestSyncScheduler.schedule(clientRequestId, replaceExisting = true)
+            pendingRequestSyncScheduler.schedule(
+                clientRequestId,
+                replaceExisting = true,
+                ownerUid = currentUserUid(),
+            )
         }.onFailure {
             residentRequestStore.markRequestFailed(
                 clientRequestId,
@@ -137,7 +146,11 @@ class ApiResidentRepository(
             ),
         )
         runCatching {
-            pendingReviewSyncScheduler.schedule(ticketId, replaceExisting = true)
+            pendingReviewSyncScheduler.schedule(
+                ticketId,
+                replaceExisting = true,
+                ownerUid = currentUserUid(),
+            )
         }.onFailure {
             residentRequestStore.markReviewFailed(
                 ticketId,

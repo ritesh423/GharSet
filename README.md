@@ -19,7 +19,8 @@ One request moves through three workspaces: a resident reports it, a manager ass
 | :---: | :---: | :---: |
 | <img src="assets/readme/resident-home.jpeg" width="220" alt="Resident home with a report button and active repair" /> | <img src="assets/readme/manager-queue.jpeg" width="220" alt="Manager property queue with requests needing assignment" /> | <img src="assets/readme/worker-jobs.jpeg" width="220" alt="Worker job list with repair status" /> |
 | Report an issue and track its status. | Prioritize requests and assign the right worker. | View assigned jobs and submit completion details. |
-| [▶ Watch resident flow · 64s](assets/demos/resident-flow.mp4) | [▶ Watch manager flow · 34s](assets/demos/manager-flow.mp4) | [▶ Watch worker flow · 60s](assets/demos/worker-flow.mp4) |
+| **Resident walkthrough · 64s** | **Manager walkthrough · 34s** | **Worker walkthrough · 60s** |
+| [▶ Play resident flow](https://github.com/user-attachments/assets/f9480d6a-53fb-4850-b0ee-c1c1c46c8744) | [▶ Play manager flow](https://github.com/user-attachments/assets/8a7ee675-f87b-4268-bd7a-98548ff844e6) | [▶ Play worker flow](https://github.com/user-attachments/assets/2f65dd46-f9bb-45de-bdf7-586f65ab570b) |
 
 <details>
 <summary><strong>More screens: welcome, requests, profile, and dark mode</strong></summary>

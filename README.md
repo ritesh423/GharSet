@@ -1,4 +1,7 @@
-# GharSet
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="android/app/src/main/res/drawable-night-nodpi/gharset_wordmark.png">
+  <img src="android/app/src/main/res/drawable-nodpi/gharset_wordmark.png" alt="GharSet" width="250">
+</picture>
 
 **Home repairs, handled.** GharSet brings residents, property managers, and maintenance workers into one shared apartment repair workflow.
 

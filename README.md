@@ -2,7 +2,7 @@
 
 **Home repairs, handled.** GharSet brings residents, property managers, and maintenance workers into one shared apartment repair workflow.
 
-[Download the Android APK](releases/GharSet-v0.1.2-debug.apk) · [Watch the three flows](#see-it-in-action) · [Set up the project](docs/SETUP.md)
+[Download the Android APK](releases/GharSet-v0.1.2-debug.apk) · [Watch the three flows](#watch-the-walkthroughs) · [Set up the project](docs/SETUP.md)
 
 > [!IMPORTANT]
 > **The first load may be slow.** The demo backend runs on Render's free service and can sleep when idle. Give it a minute to wake up if sign-in or requests take longer than usual.
@@ -11,7 +11,7 @@
 
 In my apartment, a repair could start in a chat, continue over a phone call, and end without anyone knowing who was handling it. I wanted a simple way for the people already living and working in the building to report a problem and follow it through. I couldn't find an app that fit this local workflow, so I built GharSet.
 
-## See it in action
+## One request, three workspaces
 
 One request moves through three workspaces: a resident reports it, a manager assigns it, and a worker records the repair. The resident can then review the result.
 
@@ -19,7 +19,13 @@ One request moves through three workspaces: a resident reports it, a manager ass
 | :---: | :---: | :---: |
 | <img src="assets/readme/resident-home.jpeg" width="220" alt="Resident home with a report button and active repair" /> | <img src="assets/readme/manager-queue.jpeg" width="220" alt="Manager property queue with requests needing assignment" /> | <img src="assets/readme/worker-jobs.jpeg" width="220" alt="Worker job list with repair status" /> |
 | Report an issue and track its status. | Prioritize requests and assign the right worker. | View assigned jobs and submit completion details. |
-| **Resident walkthrough · 64s** | **Manager walkthrough · 34s** | **Worker walkthrough · 60s** |
+
+## Watch the walkthroughs
+
+Play each workspace flow here on GitHub.
+
+| Resident · 64s | Manager · 34s | Worker · 60s |
+| :---: | :---: | :---: |
 | [▶ Play resident flow](https://github.com/user-attachments/assets/f9480d6a-53fb-4850-b0ee-c1c1c46c8744) | [▶ Play manager flow](https://github.com/user-attachments/assets/8a7ee675-f87b-4268-bd7a-98548ff844e6) | [▶ Play worker flow](https://github.com/user-attachments/assets/2f65dd46-f9bb-45de-bdf7-586f65ab570b) |
 
 <details>
